@@ -1,0 +1,84 @@
+sequenceDiagram
+    participant U as 用户
+    participant F as bird-form.js
+    participant API as api.js
+    participant R as routes/birds.py
+    participant S as bird_service.py
+    participant P as photo_service.py
+    participant IMG as lib/image_utils.py
+    participant OSS as lib/oss_client.py
+    participant DB as SQLite
+
+    U->>F: 填表 + 选头像/照片
+    F->>API: POST /api/photos/upload (multipart ≤6)
+    API->>R: /api/photos/upload
+    R->>P: upload(files)
+    loop 每个文件
+        P->>IMG: compress(>1MB→≤1MB) + thumb(200px)
+        IMG-->>P: 本地临时文件
+        P->>OSS: put(原图+缩略图)
+        OSS-->>P: ossKey / thumbnailKey
+    end
+    P->>DB: INSERT photo(...)
+    DB-->>P: photoId
+    P-->>API: [Photo{...}]
+    API-->>F: [Photo{...}]
+    U->>F: 点保存
+    F->>API: POST /api/birds (含 photoId)
+    API->>R: /api/birds
+    R->>S: create(birdPayload)
+    S->>S: 循环引用校验(father/mother != self)
+    S->>DB: INSERT bird + bird_photo 关联
+    DB-->>S: id
+    S-->>API: Bird{id}
+    API-->>F: {id}
+    F->>U: Toast 成功 + 返回列表
+
+---
+
+sequenceDiagram
+    participant U as 用户
+    participant BD as breeding-detail.js
+    participant API as api.js
+    participant R as routes/breeding.py
+    participant BS as breeding_service.py
+    participant DB as SQLite
+
+    U->>BD: 在破壳阶段点"幼鸟建档"
+    BD->>API: POST /api/breeding-events/:id/chicks
+    API->>R: /chicks
+    R->>BS: create_chicks(eventId, [{name,sex}...])
+    BS->>DB: 逐个 INSERT bird(father=male, mother=female, birthDate=破壳日期)
+    BS->>DB: UPDATE breeding_stage SET chickIds=JSON([...])
+    DB-->>BS: chickIds
+    BS-->>API: [{id,name,...}]
+    API-->>BD: [{id,...}]
+    BD->>U: 跳转/刷新时间线显示幼鸟卡
+
+---
+
+sequenceDiagram
+    participant U as 用户
+    participant D as bird-detail.js
+    participant RP as components/report.js
+    participant API as api.js
+    participant R as routes/export.py
+    participant ES as export_service.py
+    participant DB as SQLite
+    participant OSS as lib/oss_client.py
+    participant H2C as html2canvas
+
+    U->>D: 点"生成成长报告"
+    D->>API: GET /api/reports/bird/:id
+    API->>R: /reports/bird/:id
+    R->>ES: aggregate(birdId)
+    ES->>DB: 查 bird + parents + stages + photos
+    ES->>OSS: 批量取签名 URL(封面/亲鸟/时间线图)
+    OSS-->>ES: signedUrls
+    ES-->>R: {cover,parents,timeline[],ending}
+    R-->>API: 聚合数据
+    API-->>RP: 聚合数据
+    RP->>RP: 渲染 750px 宽 DOM(封面→亲鸟→时间线→结尾)
+    RP->>H2C: html2canvas(dom, {width:750})
+    H2C-->>RP: canvas → PNG(dataURL)
+    RP->>U: 预览 → 保存相册 / 系统分享(Web Share API)

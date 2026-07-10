@@ -1,0 +1,122 @@
+"""标签服务：增删改、引用计数、删除后引用变【未知】（S3）。
+
+引用计数统计：bird.breed_tag_id/genotype_tag_id、breeding_stage.tag_id、
+knowledge_entry.category_tag_id。
+删除有引用标签时，将所有引用字段更新为系统保留【未知】标签，
+多个被删标签历史引用合并为一个【未知】。
+"""
+from __future__ import annotations
+
+from server.config import RESERVED_UNKNOWN_TAG_ID
+from server.services._db import db_connection, fetch_all, fetch_one, now_iso
+
+
+def list_tags(category: str = None) -> list[dict]:
+    with db_connection() as conn:
+        if category:
+            rows = fetch_all(conn, "SELECT * FROM tag WHERE category=? ORDER BY is_preset DESC, name ASC", (category,))
+        else:
+            rows = fetch_all(conn, "SELECT * FROM tag ORDER BY category, is_preset DESC, name ASC")
+        for r in rows:
+            r["refCount"] = _count_refs(conn, r["id"], r["category"])
+        return rows
+
+
+def get_tag(tag_id: str) -> dict | None:
+    with db_connection() as conn:
+        return fetch_one(conn, "SELECT * FROM tag WHERE id=?", (tag_id,))
+
+
+def create_tag(name: str, category: str, max_chars: int) -> dict:
+    name = (name or "").strip()
+    if not name:
+        raise ValueError("标签名不能为空")
+    if len(name) > max_chars:
+        raise ValueError(f"标签名不能超过 {max_chars} 字")
+    with db_connection() as conn:
+        # 同类型同名去重
+        existing = fetch_one(conn, "SELECT * FROM tag WHERE category=? AND name=?", (category, name))
+        if existing:
+            return existing
+        tag_id = f"tag_{category}_{abs(hash(name)):x}_{now_iso().replace(':','').replace('-','')}"
+        ts = now_iso()
+        conn.execute(
+            "INSERT INTO tag (id,name,category,is_preset,max_chars,created_at,updated_at) VALUES (?,?,?,0,?,?,?)",
+            (tag_id, name, category, max_chars, ts, ts),
+        )
+        return fetch_one(conn, "SELECT * FROM tag WHERE id=?", (tag_id,))
+
+
+def rename_tag(tag_id: str, new_name: str) -> dict:
+    new_name = (new_name or "").strip()
+    if not new_name:
+        raise ValueError("标签名不能为空")
+    with db_connection() as conn:
+        tag = fetch_one(conn, "SELECT * FROM tag WHERE id=?", (tag_id,))
+        if not tag:
+            raise ValueError("标签不存在")
+        if len(new_name) > tag["max_chars"]:
+            raise ValueError(f"标签名不能超过 {tag['max_chars']} 字")
+        # E18: 同类型下标签名唯一（排除自身）
+        existing = fetch_one(conn, "SELECT id FROM tag WHERE category=? AND name=? AND id!=?", (tag["category"], new_name, tag_id))
+        if existing:
+            raise ValueError("该标签名已存在")
+        # 引用存的是 tag_id（非 name），故只需更新 tag 表本身的 name
+        conn.execute("UPDATE tag SET name=?, updated_at=? WHERE id=?", (new_name, now_iso(), tag_id))
+        return fetch_one(conn, "SELECT * FROM tag WHERE id=?", (tag_id,))
+
+
+def delete_tag(tag_id: str, confirm: bool = False) -> dict:
+    with db_connection() as conn:
+        tag = fetch_one(conn, "SELECT * FROM tag WHERE id=?", (tag_id,))
+        if not tag:
+            raise ValueError("标签不存在")
+        # E17: 预设标签不可删除
+        if tag.get("is_preset"):
+            raise ValueError("预设标签不可删除，但可以改名")
+        ref = _count_refs(conn, tag_id, tag["category"])
+        if ref > 0 and not confirm:
+            return {"needConfirm": True, "refCount": ref}
+        # 级联替换为【未知】
+        if ref > 0:
+            _ensure_unknown(conn)
+            conn.execute(
+                "UPDATE bird SET breed_tag_id=? WHERE breed_tag_id=?",
+                (RESERVED_UNKNOWN_TAG_ID, tag_id),
+            )
+            conn.execute(
+                "UPDATE bird SET genotype_tag_id=? WHERE genotype_tag_id=?",
+                (RESERVED_UNKNOWN_TAG_ID, tag_id),
+            )
+            conn.execute(
+                "UPDATE breeding_stage SET tag_id=? WHERE tag_id=?",
+                (RESERVED_UNKNOWN_TAG_ID, tag_id),
+            )
+            conn.execute(
+                "UPDATE knowledge_entry SET category_tag_id=? WHERE category_tag_id=?",
+                (RESERVED_UNKNOWN_TAG_ID, tag_id),
+            )
+        conn.execute("DELETE FROM tag WHERE id=?", (tag_id,))
+        return {"deleted": True, "replacedWithUnknown": ref > 0, "refCount": ref}
+
+
+def _ensure_unknown(conn):
+    existing = fetch_one(conn, "SELECT id FROM tag WHERE id=?", (RESERVED_UNKNOWN_TAG_ID,))
+    if not existing:
+        ts = now_iso()
+        conn.execute(
+            "INSERT OR IGNORE INTO tag (id,name,category,is_preset,max_chars,created_at,updated_at) VALUES (?,?,?,0,6,?,?)",
+            (RESERVED_UNKNOWN_TAG_ID, "【未知】", "breed", ts, ts),
+        )
+
+
+def _count_refs(conn, tag_id: str, category: str) -> int:
+    total = 0
+    if category in ("breed", "genotype"):
+        total += conn.execute("SELECT COUNT(*) c FROM bird WHERE breed_tag_id=?", (tag_id,)).fetchone()["c"]
+        total += conn.execute("SELECT COUNT(*) c FROM bird WHERE genotype_tag_id=?", (tag_id,)).fetchone()["c"]
+    elif category == "breeding_stage":
+        total += conn.execute("SELECT COUNT(*) c FROM breeding_stage WHERE tag_id=?", (tag_id,)).fetchone()["c"]
+    elif category == "knowledge_category":
+        total += conn.execute("SELECT COUNT(*) c FROM knowledge_entry WHERE category_tag_id=?", (tag_id,)).fetchone()["c"]
+    return total

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>删除按钮方案对比</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Noto Sans SC',sans-serif; background:#e8f0f8; padding:20px; display:flex; flex-direction:column; align-items:center; gap:30px; }
+  h1 { font-size:20px; color:#103a5e; text-align:center; }
+
+  .phone-frame {
+    width:375px; height:720px; border-radius:36px; border:3px solid #1a1a1a;
+    background:linear-gradient(180deg,#87CEEB 0%,#B8E0F0 40%,#cfe8d0 70%,#a8d8a8 100%);
+    position:relative; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,0.2);
+  }
+  .phone-frame .notch { position:absolute; top:0; left:50%; transform:translateX(-50%); width:120px; height:28px; background:#1a1a1a; border-radius:0 0 16px 16px; z-index:10; }
+  .phone-frame .statusbar { position:absolute; top:4px; left:0; right:0; height:24px; display:flex; justify-content:space-between; padding:0 24px; font-size:12px; font-weight:600; color:#103a5e; z-index:5; }
+
+  .label { text-align:center; font-size:16px; font-weight:700; color:#103a5e; margin-top:8px; }
+  .desc { text-align:center; font-size:12px; color:#5f87ab; max-width:375px; margin-top:-20px; }
+
+  /* 通用页面内容 */
+  .page-content { position:absolute; top:40px; left:0; right:0; bottom:0; overflow:hidden; }
+  .hero-card {
+    margin:8px 12px; padding:16px 12px; text-align:center;
+    background:rgba(255,255,255,0.46); backdrop-filter:blur(14px);
+    border-radius:20px; box-shadow:0 4px 18px rgba(20,60,100,0.10);
+  }
+  .hero-avatar { width:80px; height:80px; border-radius:50%; border:3px solid rgba(255,255,255,0.92); margin:0 auto; background:linear-gradient(135deg,#87C5E8,#3E8BD8); display:flex; align-items:center; justify-content:center; font-size:30px; color:#fff; font-family:'Noto Serif SC'; }
+  .hero-name { font-family:'Noto Serif SC'; font-size:20px; font-weight:700; color:#103a5e; margin-top:8px; }
+  .hero-tags { display:flex; gap:6px; justify-content:center; margin-top:6px; }
+  .tag { padding:2px 9px; border-radius:9px; font-size:10px; color:#fff; font-weight:500; }
+  .t-breed { background:#5BA8D0; } .t-male { background:#42A5F5; } .t-keeping { background:#4CAF50; }
+  .hero-age { font-size:11px; color:#3d6a8c; margin-top:6px; }
+
+  .section-title { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:12px; background:rgba(255,255,255,0.58); backdrop-filter:blur(10px); font-size:13px; font-weight:700; color:#103a5e; margin:10px 12px 6px; box-shadow:0 2px 8px rgba(20,60,100,0.08); }
+  .section-title::before { content:''; width:3px; height:13px; border-radius:2px; background:linear-gradient(180deg,#3E8BD8,#FF7E3A); }
+
+  .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 12px; }
+  .iitem { background:rgba(255,255,255,0.66); backdrop-filter:blur(12px); border-radius:12px; padding:8px 10px; border:1px solid rgba(255,255,255,0.75); }
+  .ilabel { font-size:10px; color:#3d6a8c; }
+  .ivalue { font-size:12px; font-weight:600; color:#103a5e; }
+
+  /* ===== 方案 A：右上角双按钮 ===== */
+  .scheme-a .topbar { position:absolute; top:32px; left:0; right:0; padding:0 12px; display:flex; align-items:center; justify-content:space-between; z-index:5; }
+  .scheme-a .back-btn { display:inline-flex; align-items:center; gap:4px; padding:5px 12px 5px 8px; border-radius:18px; background:rgba(255,255,255,0.62); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.7); font-size:13px; font-weight:600; color:#103a5e; }
+  .scheme-a .top-actions { display:flex; gap:8px; }
+  .scheme-a .icon-btn { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,0.7); backdrop-filter:blur(12px); cursor:pointer; }
+  .scheme-a .icon-btn.edit { background:rgba(255,255,255,0.66); color:#3d6a8c; }
+  .scheme-a .icon-btn.delete { background:rgba(255,112,67,0.15); color:#FF7043; border-color:rgba(255,112,67,0.3); }
+  .scheme-a .icon-btn svg { width:16px; height:16px; }
+
+  /* ===== 方案 B：底部操作栏 ===== */
+  .scheme-b .topbar { position:absolute; top:32px; left:0; right:0; padding:0 12px; display:flex; align-items:center; z-index:5; }
+  .scheme-b .back-btn { display:inline-flex; align-items:center; gap:4px; padding:5px 12px 5px 8px; border-radius:18px; background:rgba(255,255,255,0.62); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.7); font-size:13px; font-weight:600; color:#103a5e; }
+  .scheme-b .bottom-bar { position:absolute; bottom:0; left:0; right:0; padding:10px 16px 20px; display:flex; gap:10px; background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.85) 40%); backdrop-filter:blur(8px); z-index:5; }
+  .scheme-b .btn { flex:1; height:44px; border-radius:16px; font-size:14px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; border:none; }
+  .scheme-b .btn-edit { background:linear-gradient(135deg,#3E8BD8,#5FA6D8); color:#fff; box-shadow:0 4px 14px rgba(74,144,217,0.4); }
+  .scheme-b .btn-del { background:linear-gradient(135deg,#FF7043,#E64A19); color:#fff; box-shadow:0 4px 14px rgba(230,74,25,0.38); }
+  .scheme-b .btn svg { width:16px; height:16px; }
+
+  /* ===== 方案 C：更多菜单 ===== */
+  .scheme-c .topbar { position:absolute; top:32px; left:0; right:0; padding:0 12px; display:flex; align-items:center; justify-content:space-between; z-index:5; }
+  .scheme-c .back-btn { display:inline-flex; align-items:center; gap:4px; padding:5px 12px 5px 8px; border-radius:18px; background:rgba(255,255,255,0.62); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.7); font-size:13px; font-weight:600; color:#103a5e; }
+  .scheme-c .icon-btn { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.66); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.7); color:#3d6a8c; cursor:pointer; }
+  .scheme-c .icon-btn svg { width:16px; height:16px; }
+  .scheme-c .bottom-sheet { position:absolute; bottom:0; left:0; right:0; background:rgba(255,255,255,0.94); backdrop-filter:blur(20px); border-radius:22px 22px 0 0; padding:16px 20px 24px; box-shadow:0 -8px 40px rgba(20,60,100,0.28); z-index:10; }
+  .scheme-c .sheet-handle { width:36px; height:4px; border-radius:2px; background:#ccc; margin:0 auto 14px; }
+  .scheme-c .sheet-item { display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid rgba(200,225,245,0.5); font-size:15px; color:#103a5e; cursor:pointer; }
+  .scheme-c .sheet-item:last-child { border:none; }
+  .scheme-c .sheet-item.danger { color:#FF7043; }
+  .scheme-c .sheet-item svg { width:20px; height:20px; flex-shrink:0; }
+
+  .arrow { font-size:28px; color:#FF7E3A; position:absolute; z-index:20; animation:pointBounce 1.2s ease-in-out infinite; }
+  @keyframes pointBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+</style>
+</head>
+<body>
+
+<h1>知识详情页 — 删除按钮 3 种方案对比</h1>
+
+<!-- 方案 A -->
+<div>
+  <div class="phone-frame scheme-a">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+    <div class="topbar">
+      <div class="back-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        返回
+      </div>
+      <div class="top-actions">
+        <div class="icon-btn edit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </div>
+        <div class="icon-btn delete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="page-content">
+      <div class="hero-card">
+        <div class="hero-avatar">📖</div>
+        <div class="hero-name">玄凤鹦鹉饲养指南</div>
+        <div class="hero-tags"><span class="tag t-breed">饲养技巧</span></div>
+        <div class="hero-age">2026-07-08</div>
+      </div>
+      <div class="section-title">正文</div>
+      <div style="margin:0 12px;padding:12px;background:rgba(255,255,255,0.66);backdrop-filter:blur(12px);border-radius:14px;border:1px solid rgba(255,255,255,0.75);font-size:12px;color:#0c3157;line-height:1.7">
+        玄凤鹦鹉（Cockatiel）原产于澳大利亚...<br/>
+        饲养时需注意温度控制在 20-28°C...<br/>
+        饮食以种子粮为主，搭配新鲜蔬果...
+      </div>
+    </div>
+    <div class="arrow" style="right:30px;top:60px">👆</div>
+  </div>
+  <div class="label">方案 A：右上角双图标按钮</div>
+  <div class="desc">编辑（白底）+ 删除（淡红底垃圾桶图标）并排在右上角，点击删除弹出确认弹窗</div>
+</div>
+
+<!-- 方案 B -->
+<div>
+  <div class="phone-frame scheme-b">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+    <div class="topbar">
+      <div class="back-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        返回
+      </div>
+    </div>
+    <div class="page-content">
+      <div class="hero-card">
+        <div class="hero-avatar">📖</div>
+        <div class="hero-name">玄凤鹦鹉饲养指南</div>
+        <div class="hero-tags"><span class="tag t-breed">饲养技巧</span></div>
+        <div class="hero-age">2026-07-08</div>
+      </div>
+      <div class="section-title">正文</div>
+      <div style="margin:0 12px;padding:12px;background:rgba(255,255,255,0.66);backdrop-filter:blur(12px);border-radius:14px;border:1px solid rgba(255,255,255,0.75);font-size:12px;color:#0c3157;line-height:1.7">
+        玄凤鹦鹉（Cockatiel）原产于澳大利亚...<br/>
+        饲养时需注意温度控制在 20-28°C...<br/>
+        饮食以种子粮为主，搭配新鲜蔬果...
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <button class="btn btn-edit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        编辑
+      </button>
+      <button class="btn btn-del">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        删除
+      </button>
+    </div>
+    <div class="arrow" style="bottom:50px;left:50%;transform:translateX(-50%)">👆</div>
+  </div>
+  <div class="label">方案 B：底部双按钮操作栏</div>
+  <div class="desc">底部固定栏，左侧蓝色"编辑"按钮 + 右侧橙红色"删除"按钮，点击删除弹出确认弹窗</div>
+</div>
+
+<!-- 方案 C -->
+<div>
+  <div class="phone-frame scheme-c">
+    <div class="notch"></div>
+    <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+    <div class="topbar">
+      <div class="back-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        返回
+      </div>
+      <div class="icon-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+      </div>
+    </div>
+    <div class="page-content">
+      <div class="hero-card">
+        <div class="hero-avatar">📖</div>
+        <div class="hero-name">玄凤鹦鹉饲养指南</div>
+        <div class="hero-tags"><span class="tag t-breed">饲养技巧</span></div>
+        <div class="hero-age">2026-07-08</div>
+      </div>
+      <div class="section-title">正文</div>
+      <div style="margin:0 12px;padding:12px;background:rgba(255,255,255,0.66);backdrop-filter:blur(12px);border-radius:14px;border:1px solid rgba(255,255,255,0.75);font-size:12px;color:#0c3157;line-height:1.7">
+        玄凤鹦鹉（Cockatiel）原产于澳大利亚...<br/>
+        饲养时需注意温度控制在 20-28°C...<br/>
+        饮食以种子粮为主，搭配新鲜蔬果...
+      </div>
+    </div>
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3d6a8c" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        编辑
+      </div>
+      <div class="sheet-item danger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FF7043" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        删除
+      </div>
+    </div>
+    <div class="arrow" style="right:30px;top:60px"></div>
+  </div>
+  <div class="label">方案 C：右上角更多菜单（底部抽屉）</div>
+  <div class="desc">右上角"⋮"按钮，点击弹出底部抽屉菜单，含"编辑"和红色"删除"选项</div>
+</div>
+
+</body>
+</html>

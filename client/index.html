@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#3E8BD8" />
+  <title>萌宠档案</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <link rel="icon" href="assets/icons/icon-192.png" />
+  <!-- 版本查询串(?v=)必须与 client/version.js 的 APP_VERSION 保持一致。
+       改版本号时只改 version.js，并同步把此处的 ?v= 一并替换。 -->
+  <link rel="stylesheet" href="css/variables.css?v=25" />
+  <link rel="stylesheet" href="css/fonts.css?v=25" />
+  <link rel="stylesheet" href="css/base.css?v=25" />
+  <link rel="stylesheet" href="css/components.css?v=25" />
+  <link rel="stylesheet" href="css/pages.css?v=25" />
+</head>
+<body>
+  <!-- 开机页（A-3）：纯 CSS 动画，不阻塞渲染；DOMContentLoaded 后加 .is-hidden 淡出移除 -->
+  <div id="splash" class="splash" aria-hidden="true">
+    <img class="splash-logo" src="assets/icons/logo-boot.png" alt="萌宠档案" />
+    <div class="splash-name">萌宠档案</div>
+    <div class="splash-sub">玄凤鹦鹉私人数字档案</div>
+  </div>
+
+  <!-- 四层背景结构（顺序不可变） -->
+  <div class="bg-photo" id="bgPhoto"></div>
+  <div class="bg-overlay"></div>
+  <div class="ray" style="left:14%; transform:rotate(-12deg)"></div>
+  <div class="ray" style="left:60%; transform:rotate(8deg); opacity:.35"></div>
+  <div class="bg-scrim"></div>
+
+  <!-- 应用根容器 -->
+  <div id="app">
+    <div id="page-root"></div>
+  </div>
+
+  <!-- 无网络提示条 -->
+  <div id="netbar" class="netbar" hidden>当前无网络连接</div>
+
+  <!-- 全局 Toast 容器 -->
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <!-- 底部导航壳（移动端） -->
+  <nav class="bottom-nav" id="bottomNav">
+    <div class="nav-pill">
+      <a class="nitem" data-tab="home" href="#/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/><path d="M3 21a7 7 0 0 1 18 0"/><path d="M21 21l-2-3"/></svg>
+        <span>首页</span>
+      </a>
+      <a class="nitem" data-tab="breeding" href="#/breeding">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c-3 2-4 5-4 8a4 4 0 0 0 8 0c0-3-1-6-4-8Z"/><circle cx="12" cy="13" r="2.2"/></svg>
+        <span>繁殖</span>
+      </a>
+      <a class="nitem" data-tab="knowledge" href="#/knowledge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H11v17H5.5A2.5 2.5 0 0 0 3 22.5Z"/><path d="M21 5.5A2.5 2.5 0 0 0 18.5 3H13v17h5.5A2.5 2.5 0 0 1 21 22.5Z"/></svg>
+        <span>知识库</span>
+      </a>
+      <a class="nitem" data-tab="settings" href="#/settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <span>设置</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- 版本号单一来源：普通脚本加载，使 APP_VERSION 成为全局变量（SW 的 importScripts 也依赖此文件） -->
+  <script src="version.js?v=25"></script>
+  <script type="module" src="js/app.js?v=25"></script>
+  <!-- 注意：?v=25 必须与 client/version.js 中的 APP_VERSION 一致 -->
+</body>
+</html>

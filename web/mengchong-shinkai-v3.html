@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>萌宠档案 — 新海诚写实风 v3</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Noto Sans SC',-apple-system,sans-serif; background:#cfe2f0; min-height:100vh;
+    display:flex; justify-content:center; align-items:flex-start; padding:30px 20px; gap:28px; flex-wrap:wrap; }
+
+  .nav-bar { position:fixed; top:18px; left:50%; transform:translateX(-50%); z-index:9999;
+    display:flex; gap:6px; background:rgba(255,255,255,0.92); backdrop-filter:blur(14px);
+    padding:7px 14px; border-radius:26px; box-shadow:0 4px 20px rgba(30,96,145,0.18);
+    border:1px solid rgba(255,255,255,0.6); }
+  .nav-bar button { font-family:'Noto Sans SC'; font-size:12.5px; font-weight:600; padding:6px 14px;
+    border:none; border-radius:16px; cursor:pointer; background:transparent; color:#3d6a8c; transition:all .25s; }
+  .nav-bar button:hover { background:rgba(74,144,217,0.1); }
+  .nav-bar button.active { background:linear-gradient(135deg,#4A90D9,#6BAAD9); color:#fff; box-shadow:0 2px 8px rgba(74,144,217,0.35); }
+
+  .phone { width:393px; height:852px; border-radius:60px; overflow:hidden; position:relative; flex-shrink:0;
+    box-shadow:0 0 0 12px #0a0a0a,0 0 0 14px #2a2a2a,0 30px 70px rgba(30,96,145,0.28),0 10px 30px rgba(0,0,0,0.12); background:#fff; }
+  .screen { display:none; width:100%; height:100%; position:relative; overflow:hidden; }
+  .screen.active { display:block; animation:fade .45s ease; }
+  @keyframes fade { from{opacity:0} to{opacity:1} }
+
+  /* ===== Real photo background + Shinkai warm glow overlay ===== */
+  .bg-photo { position:absolute; inset:0; background-size:cover; background-position:center 30%;
+    background-repeat:no-repeat; }
+  /* warm golden light overlay matching Shinkai mood */
+  .bg-overlay { position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255,238,200,0.35) 0%, rgba(255,238,200,0) 55%),
+      radial-gradient(ellipse 120% 80% at 50% 110%, rgba(120,180,220,0.30) 0%, rgba(120,180,220,0) 50%),
+      linear-gradient(180deg, rgba(180,220,245,0.10) 0%, rgba(200,230,250,0) 35%, rgba(255,250,235,0.05) 70%, rgba(230,245,255,0.15) 100%);
+    mix-blend-mode:screen; }
+  /* readability scrim for content area */
+  .bg-scrim { position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(180deg, rgba(245,250,255,0.35) 0%, rgba(245,250,255,0.12) 20%, rgba(245,250,255,0.0) 40%, rgba(240,248,255,0.0) 70%, rgba(225,242,255,0.25) 100%); }
+  /* god-ray streaks for Shinkai feel */
+  .ray { position:absolute; top:-15%; width:80px; height:85%; transform-origin:top center;
+    background:linear-gradient(180deg, rgba(255,245,210,0.28), transparent 72%); filter:blur(8px); opacity:0.5; }
+
+  .island { position:absolute; top:12px; left:50%; transform:translateX(-50%); width:124px; height:36px; background:#000; border-radius:999px; z-index:101; }
+  .statusbar { position:absolute; top:0; left:0; right:0; height:54px; display:flex; align-items:center;
+    justify-content:space-between; padding:0 34px; z-index:100; font-size:16px; font-weight:600; color:#103a5e;
+    text-shadow:0 1px 3px rgba(255,255,255,0.4); pointer-events:none; }
+  .sb-icons { display:flex; align-items:center; gap:6px; }
+
+  .content { position:absolute; top:54px; left:0; right:0; bottom:100px; overflow-y:auto; overflow-x:hidden;
+    padding:4px 16px 0; z-index:10; }
+  .content::-webkit-scrollbar { display:none; }
+
+  .ccard { background:rgba(255,255,255,0.66); backdrop-filter:blur(18px) saturate(1.1);
+    border-radius:20px; border:1px solid rgba(255,255,255,0.75);
+    box-shadow:0 6px 26px rgba(20,60,100,0.14), 0 2px 6px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.85);
+    overflow:hidden; transition:transform .2s ease; }
+  .ccard:active { transform:scale(0.98); }
+
+  .bottom-nav { position:absolute; bottom:0; left:0; right:0; height:88px; display:flex; align-items:flex-end;
+    justify-content:center; padding:10px 24px 30px; z-index:100; }
+  .nav-pill { display:flex; width:100%; max-width:360px; height:60px; background:rgba(255,255,255,0.72);
+    backdrop-filter:blur(24px); border-radius:32px; border:1px solid rgba(255,255,255,0.7);
+    box-shadow:0 6px 28px rgba(20,60,100,0.16); overflow:hidden; }
+  .nitem { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    cursor:pointer; transition:all .25s; border-radius:28px; position:relative; }
+  .nitem svg { width:21px; height:21px; transition:all .25s; color:#5f87ab; }
+  .nitem span { font-size:9.5px; font-weight:600; color:#5f87ab; letter-spacing:.5px; transition:color .25s; }
+  .nitem.active { background:linear-gradient(135deg, #4A90D9, #7CB8E0); }
+  .nitem.active svg, .nitem.active span { color:#fff; }
+  .nitem.active svg { filter:drop-shadow(0 1px 3px rgba(0,0,0,0.18)); }
+
+  /* Mascot: real parrot photo floating with soft shadow */
+  .mascot { position:absolute; bottom:18px; right:14px; width:104px; height:104px; z-index:60; pointer-events:none;
+    border-radius:50%; object-fit:cover; box-shadow:0 6px 16px rgba(20,60,100,0.25), 0 0 0 3px rgba(255,255,255,0.6);
+    filter:drop-shadow(0 2px 6px rgba(0,0,0,0.15)); }
+
+  .phead { display:flex; align-items:center; justify-content:space-between; padding:14px 2px 12px; }
+  .ptitle { display:flex; align-items:center; gap:9px; }
+  .plogo { width:34px; height:34px; border-radius:11px; background:linear-gradient(135deg,#FF9A6C,#FF8C42);
+    display:flex; align-items:center; justify-content:center; box-shadow:0 3px 12px rgba(255,140,66,0.4), inset 0 1px 0 rgba(255,255,255,0.3); }
+  .pname { font-family:'Noto Serif SC',serif; font-size:21px; font-weight:700; color:#103a5e; letter-spacing:1px;
+    text-shadow:0 1px 4px rgba(255,255,255,0.5); }
+  .haction { width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,0.62); backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,0.7); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+
+  .tabs { display:flex; gap:7px; margin-bottom:12px; }
+  .tab { padding:7px 17px; border-radius:20px; font-size:13px; font-weight:500; border:none; cursor:pointer;
+    transition:all .25s; background:rgba(255,255,255,0.55); color:#2c5680; backdrop-filter:blur(8px); }
+  .tab.active { background:linear-gradient(135deg,#4A90D9,#6BAAD9); color:#fff; box-shadow:0 2px 10px rgba(74,144,217,0.32); }
+
+  .search-row { display:flex; gap:8px; margin-bottom:14px; }
+  .sbox { flex:1; display:flex; align-items:center; gap:8px; padding:10px 14px; border-radius:15px;
+    background:rgba(255,255,255,0.66); backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,0.75); }
+  .sbox svg { width:17px; height:17px; color:#3d6a8c; flex-shrink:0; }
+  .sbox input { border:none; background:none; outline:none; font-size:14px; color:#103a5e; width:100%; font-family:inherit; }
+  .sbox input::placeholder { color:#5f87ab; }
+  .fbtn { padding:10px 12px; border-radius:15px; background:rgba(255,255,255,0.66); backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,0.75); cursor:pointer; display:flex; align-items:center; }
+  .fbtn svg { width:17px; height:17px; color:#3d6a8c; }
+
+  .bird-card { display:flex; align-items:center; gap:13px; padding:13px 15px; margin-bottom:11px; cursor:pointer; }
+  .bavatar { width:54px; height:54px; border-radius:50%; overflow:hidden; flex-shrink:0; border:2.5px solid rgba(255,255,255,0.9);
+    box-shadow:0 3px 14px rgba(20,60,100,0.18); display:flex; align-items:center; justify-content:center;
+    font-family:'Noto Serif SC',serif; font-size:21px; font-weight:700; color:#fff; background:linear-gradient(135deg,#87C5E8,#4A90D9); }
+  .bavatar img { width:100%; height:100%; object-fit:cover; }
+  .binfo { flex:1; min-width:0; }
+  .bname { font-size:16.5px; font-weight:700; color:#103a5e; margin-bottom:4px; text-shadow:0 1px 3px rgba(255,255,255,0.45); }
+  .bmeta { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .tag { display:inline-block; padding:2px 9px; border-radius:9px; font-size:10.5px; font-weight:500; color:#fff; }
+  .t-breed { background:linear-gradient(135deg,#5BA8D0,#4A90D9); }
+  .t-male { background:linear-gradient(135deg,#64B5F6,#42A5F5); }
+  .t-female { background:linear-gradient(135deg,#F48FB1,#EC407A); }
+  .t-status { font-size:9.5px; padding:1px 7px; border-radius:6px; }
+  .t-keeping { background:#4CAF50; }
+  .t-transferred { background:#9E9E9E; color:#555; }
+  .barrow { color:#5f87ab; font-size:18px; flex-shrink:0; }
+
+  .fab { position:absolute; bottom:104px; right:20px; width:56px; height:56px; border-radius:50%;
+    background:linear-gradient(135deg,#FF9A6C,#FF7B3A); border:none; cursor:pointer; color:#fff; display:flex;
+    align-items:center; justify-content:center; z-index:70; box-shadow:0 5px 22px rgba(255,140,66,0.45),0 2px 6px rgba(0,0,0,0.1); transition:transform .2s; }
+  .fab:hover { transform:scale(1.06); }
+  .fab svg { width:28px; height:28px; }
+
+  .hero { position:relative; height:222px; display:flex; flex-direction:column; align-items:center; padding-top:16px; }
+  .hero-avatar { width:96px; height:96px; border-radius:50%; overflow:hidden; border:3.5px solid rgba(255,255,255,0.92);
+    box-shadow:0 8px 30px rgba(20,60,100,0.26); display:flex; align-items:center; justify-content:center;
+    font-family:'Noto Serif SC'; font-size:38px; font-weight:700; color:#fff; background:linear-gradient(135deg,#87C5E8,#4A90D9); }
+  .hero-avatar img { width:100%; height:100%; object-fit:cover; }
+  .hero-name { font-family:'Noto Serif SC'; font-size:23px; font-weight:700; color:#103a5e; margin-top:11px; text-shadow:0 1px 4px rgba(255,255,255,0.5); }
+  .hero-tags { display:flex; gap:6px; margin-top:7px; flex-wrap:wrap; justify-content:center; }
+  .hero-age { font-size:12.5px; color:#2c5680; margin-top:5px; text-shadow:0 1px 3px rgba(255,255,255,0.4); }
+  .edit-btn { position:absolute; top:6px; right:10px; width:36px; height:36px; border-radius:50%;
+    background:rgba(255,255,255,0.66); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.7);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+  .edit-btn svg { width:16px; height:16px; color:#2c5680; }
+
+  .section { margin-top:15px; }
+  .stitle { font-size:14.5px; font-weight:700; color:#103a5e; margin-bottom:9px; display:flex; align-items:center; gap:6px; text-shadow:0 1px 3px rgba(255,255,255,0.4); }
+  .stitle::before { content:''; width:3px; height:15px; border-radius:2px; background:linear-gradient(180deg,#4A90D9,#FF8C42); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  .iitem { background:rgba(255,255,255,0.66); backdrop-filter:blur(14px); border-radius:13px; padding:10px 12px; border:1px solid rgba(255,255,255,0.75); }
+  .ilabel { font-size:10.5px; color:#3d6a8c; margin-bottom:3px; }
+  .ivalue { font-size:13.5px; font-weight:600; color:#103a5e; }
+
+  .parent-row { display:flex; gap:10px; }
+  .parent-card { flex:1; background:rgba(255,255,255,0.66); backdrop-filter:blur(14px); border-radius:15px; padding:12px; border:1px solid rgba(255,255,255,0.75); text-align:center; }
+  .pavatar { width:44px; height:44px; border-radius:50%; margin:0 auto 6px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:17px; font-weight:700; font-family:'Noto Serif SC'; }
+  .pavatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+  .pname2 { font-size:13px; font-weight:600; color:#103a5e; }
+  .prole { font-size:10.5px; color:#3d6a8c; }
+
+  .gallery { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:9px; }
+  .gthumb { aspect-ratio:1; border-radius:11px; overflow:hidden; background:linear-gradient(135deg,#cfe8f5,#a8d4ea); box-shadow:inset 0 0 0 1px rgba(255,255,255,0.4); }
+  .gthumb img { width:100%; height:100%; object-fit:cover; }
+
+  .timeline { margin-top:12px; position:relative; padding-left:22px; }
+  .timeline::before { content:''; position:absolute; left:7px; top:4px; bottom:4px; width:2px;
+    background:linear-gradient(180deg,#4A90D9,#FF8C42); border-radius:1px; opacity:0.4; }
+  .ti { position:relative; margin-bottom:13px; }
+  .tdot { position:absolute; left:-19px; top:3px; width:11px; height:11px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 1px 4px rgba(20,60,100,0.2); }
+  .tdate { font-size:10.5px; color:#3d6a8c; margin-bottom:2px; }
+  .ttag { display:inline-block; padding:1px 8px; border-radius:7px; font-size:10.5px; font-weight:500; color:#fff; margin-bottom:3px; }
+  .tcontent { font-size:12.5px; color:#103a5e; line-height:1.5; }
+
+  .fgroup { margin-bottom:15px; }
+  .flabel { font-size:12.5px; font-weight:600; color:#103a5e; margin-bottom:6px; display:flex; align-items:center; gap:3px; text-shadow:0 1px 3px rgba(255,255,255,0.4); }
+  .req { color:#FF7043; }
+  .finput { width:100%; padding:12px 15px; border-radius:15px; border:1.5px solid rgba(255,255,255,0.75);
+    background:rgba(255,255,255,0.68); backdrop-filter:blur(14px); font-size:15px; color:#103a5e; outline:none; font-family:inherit; transition:border-color .2s; }
+  .finput:focus { border-color:#4A90D9; }
+  .finput::placeholder { color:#5f87ab; }
+  .frow { display:flex; gap:10px; }
+  .frow > * { flex:1; }
+  .radio-grp { display:flex; gap:8px; flex-wrap:wrap; }
+  .ropt { padding:9px 17px; border-radius:13px; font-size:14px; font-weight:500; border:1.5px solid rgba(255,255,255,0.75); background:rgba(255,255,255,0.6); cursor:pointer; transition:all .2s; color:#2c5680; }
+  .ropt.sel { border-color:#4A90D9; background:linear-gradient(135deg,rgba(74,144,217,0.14),rgba(91,168,208,0.1)); color:#4A90D9; }
+  .dopt-grp { display:flex; gap:6px; flex-wrap:wrap; }
+  .dopt { padding:7px 13px; border-radius:10px; font-size:12.5px; border:1.5px solid rgba(255,255,255,0.75); background:rgba(255,255,255,0.6); cursor:pointer; color:#2c5680; transition:all .2s; }
+  .dopt.sel { border-color:#FF8C42; color:#FF8C42; background:rgba(255,140,66,0.08); }
+  .upzone { width:100%; height:156px; border-radius:20px; border:2px dashed rgba(255,255,255,0.85); background:rgba(255,255,255,0.42); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; cursor:pointer; transition:all .2s; backdrop-filter:blur(8px); }
+  .upzone:hover { border-color:#4A90D9; background:rgba(74,144,217,0.06); }
+  .upzone svg { width:40px; height:40px; color:#3d6a8c; }
+  .upzone p { font-size:13.5px; color:#3d6a8c; }
+  .save-bar { position:absolute; bottom:88px; left:0; right:0; padding:10px 16px; background:linear-gradient(180deg,transparent,rgba(207,226,240,0.95) 25%); z-index:50; }
+  .save-btn { width:100%; padding:15px; border-radius:17px; border:none; background:linear-gradient(135deg,#4A90D9,#6BAAD9); color:#fff; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 4px 16px rgba(74,144,217,0.34); font-family:inherit; }
+
+  .pair-card { padding:15px; margin-bottom:11px; cursor:pointer; }
+  .pair-head { display:flex; align-items:center; gap:9px; margin-bottom:10px; }
+  .psm { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:15px; font-weight:700; font-family:'Noto Serif SC'; overflow:hidden; }
+  .psm img { width:100%; height:100%; object-fit:cover; }
+  .pheart { width:22px; height:22px; color:#FF8C42; }
+  .pnames { flex:1; }
+  .pn-text { font-size:14.5px; font-weight:600; color:#103a5e; }
+  .stats { display:flex; gap:9px; margin-top:8px; }
+  .sbadge { display:flex; align-items:center; gap:4px; padding:5px 11px; border-radius:10px; font-size:11.5px; font-weight:500; background:rgba(74,144,217,0.12); color:#4A90D9; }
+  .sbadge svg { width:13px; height:13px; }
+  .pevents { margin-top:9px; padding-top:9px; border-top:1px solid rgba(200,225,245,0.6); }
+  .ev { display:flex; align-items:center; gap:9px; padding:7px 0; border-bottom:1px solid rgba(200,225,245,0.5); }
+  .ev:last-child { border:none; }
+  .ev-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .ev-active { background:#4CAF50; box-shadow:0 0 6px rgba(76,175,80,0.4); }
+  .ev-done { background:#9E9E9E; }
+  .ev-fail { background:#FF7043; }
+  .ev-info { flex:1; }
+  .ev-range { font-size:11.5px; color:#3d6a8c; }
+  .ev-desc { font-size:11.5px; color:#2c5680; margin-top:1px; }
+  .spacer { height:16px; }
+</style>
+</head>
+<body>
+
+<nav class="nav-bar" id="navBar">
+  <button class="active" onclick="switchPage(0)">首页</button>
+  <button onclick="switchPage(1)">档案详情</button>
+  <button onclick="switchPage(2)">新增档案</button>
+  <button onclick="switchPage(3)">繁殖追踪</button>
+</nav>
+
+<!-- ===== SCREEN 1: HOME ===== -->
+<div class="phone">
+  <div class="screen active" id="s0">
+    <div class="bg-photo" style="background-image:url('assets/img/forest1.jpg')"></div>
+    <div class="bg-overlay"></div>
+    <div class="ray" style="left:14%; transform:rotate(-12deg)"></div>
+    <div class="ray" style="left:60%; transform:rotate(8deg); opacity:.35"></div>
+    <div class="bg-scrim"></div>
+
+    <div class="island"></div>
+    <div class="statusbar"><span>9:41</span><div class="sb-icons">
+      <div style="display:flex;align-items:flex-end;gap:2px;height:11px"><div style="width:3px;height:4px;background:currentColor;border-radius:1px"></div><div style="width:3px;height:6px;background:currentColor;border-radius:1px"></div><div style="width:3px;height:9px;background:currentColor;border-radius:1px"></div><div style="width:3px;height:11px;background:currentColor;border-radius:1px"></div></div>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" style="color:#103a5e"><path d="M8 11.5a1 1 0 100-2 1 1 0 000 2z" fill="currentColor"/><path d="M3 7.5a7 7 0 0110 0" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M1 4.5a11 11 0 0114 0" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.7"/></svg>
+      <div style="width:26px;height:12px;border:1.5px solid currentColor;border-radius:3px;padding:1px;position:relative;opacity:0.85"><div style="width:75%;height:100%;background:currentColor;border-radius:1px"></div><div style="position:absolute;top:3px;right:-3px;width:2px;height:6px;background:currentColor;border-radius:0 1px 1px 0"></div></div>
+    </div></div>
+
+    <div class="content">
+      <div class="phead">
+        <div class="ptitle"><div class="plogo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 01-8 0"/><path d="M4 21v-2a4 4 0 014-4h8a4 4 0 014 4v2"/><circle cx="9" cy="11" r="1.5" fill="#fff" stroke="none"/><circle cx="15" cy="11" r="1.5" fill="#fff" stroke="none"/><path d="M12 14v3"/></svg></div><span class="pname">萌宠档案</span></div>
+        <div class="haction"><svg viewBox="0 0 24 24" fill="none" stroke="#2c5680" stroke-width="2" width="18" height="18"><circle cx="11" cy="11" r="7"/><path d="M16 16l4 4" stroke-linecap="round"/></svg></div>
+      </div>
+
+      <div class="tabs"><button class="tab active">在养 (4)</button><button class="tab">全部 (6)</button></div>
+
+      <div class="search-row">
+        <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16 16l4 4" stroke-linecap="round"/></svg><input placeholder="搜索昵称或脚环号..."></div>
+        <div class="fbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></div>
+      </div>
+
+      <div class="ccard bird-card">
+        <div class="bavatar"><img src="assets/img/parrot1.jpg" alt=""></div>
+        <div class="binfo"><div class="bname">小太阳 ☀</div>
+          <div class="bmeta"><span class="tag t-breed">原始灰</span><span class="tag t-male">♂ 公</span><span class="tag t-status t-keeping">在养</span></div></div>
+        <span class="barrow">›</span>
+      </div>
+      <div class="ccard bird-card">
+        <div class="bavatar"><img src="assets/img/parrot2.jpg" alt=""></div>
+        <div class="binfo"><div class="bname">❄ 雪球</div>
+          <div class="bmeta"><span class="tag t-breed">珍珠</span><span class="tag t-female">♀ 母</span><span class="tag t-status t-keeping">在养</span></div></div>
+        <span class="barrow">›</span>
+      </div>
+      <div class="ccard bird-card">
+        <div class="bavatar"><img src="assets/img/parrot3.jpg" alt=""></div>
+        <div class="binfo"><div class="bname">🐤 橙子</div>
+          <div class="bmeta"><span class="tag t-breed">黄化</span><span class="tag t-male">♂ 公</span><span class="tag t-status t-keeping">在养</span></div></div>
+        <span class="barrow">›</span>
+      </div>
+      <div class="ccard bird-card">
+        <div class="bavatar"><img src="assets/img/parrot4.jpg" alt=""></div>
+        <div class="binfo"><div class="bname">☁ 云朵</div>
+          <div class="bmeta"><span class="tag t-breed">古铜</span><span class="tag t-female">♀ 母</span><span class="tag t-status t-keeping">在养</span></div></div>
+        <span class="barrow">›</span>
+      </div>
+
+      <div class="spacer"></div>
+    </div>
+
+    <img class="mascot" src="assets/img/parrot5.jpg" alt="">
+    <button class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+
+    <div class="bottom-nav"><div class="nav-pill">
+      <div class="nitem active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>首页</span></div>
+      <div class="nitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg><span>繁殖</span></div>
+      <div class="nitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><span>知识库</span></div>
+      <div class="nitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span>设置</span></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 2: DETAIL ===== -->
+<div class="phone">
+  <div class="screen" id="s1">
+    <div class="bg-photo" style="background-image:url('assets/img/forest2.jpg')"></div>
+    <div class="bg-overlay"></div>
+    <div class="ray" style="left:28%; transform:rotate(-6deg); opacity:.4"></div>
+    <div class="bg-scrim"></div>
+
+    <div class="island"></div>
+    <div class="statusbar"><span>9:41</span><div class="sb-icons">
+      <div style="display:flex;align-items:flex-end;gap:2px;height:11px"><div style="width:3px;height:4px;background:currentColor;border-radius:1px"></div><div style="width:3px;height:6px;background:currentColor;border-radius:1px"></div><div style="width:3px;height:9px;background:currentColor;border-radius:1px"></div><div style="width:3px;height:11px;background:currentColor;border-radius:1px"></div></div>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" style="color:#103a5e"><path d="M8 11.5a1 1 0 100-2 1 1 0 000 2z" fill="currentColor"/><path d="M3 7.5a7 7 0 0110 0" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M1 4.5a11 11 0 0114 0" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.7"/></svg>
+      <div style="width:26px;height:12px;border:1.5px solid currentColor;border-radius:3px;padding:1px;position:relative;opacity:0.85"><div style="width:75%;height:100%;background:currentColor;border-radius:1px"></div><div style="position:absolute;top:3px;right:-3px;width:2px;height:6px;background:currentColor;border-radius:0 1px 1px 0"></div></div>
+    </div></div>
+
+    <div class="content">
+      <div class="hero">
+        <div class="edit-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+        <div class="hero-avatar"><img src="assets/img/parrot1.jpg" alt=""></div>
+        <div class="hero-name">小太阳 ☀</div>
+        <div class="hero-tags"><span class="tag t-breed">原始灰</span><span class="tag t-male">♂ 公</span><span class="tag t-status t-keeping">在养</span></div>
+        <div class="hero-age">🕒 1岁3个月 · 2025年3月出生</div>
+      </div>
+
+      <div class="section"><div class="stitle">基本信息</div><div class="grid2">
+        <div class="iitem"><div class="ilabel">脚环号</div><div class="ivalue">CG-2025-012</div></div>
+        <div class="iitem"><div class="ilabel">来源</div><div class="ivalue">自繁</div></div>
+        <div class="iitem"><div class="ilabel">基因型</div><div class="ivalue">绿/ splits 澳闪</div></div>
+        <div class="iitem"><div class="ilabel">备注</div><div class="ivalue">性格活泼亲人</div></div>
+      </div></div>
+
+      <div class="section"><div class="stitle">亲鸟信息</div><div class="parent-row">
+        <div class="parent-card"><div class="pavatar" style="background:linear-gradient(135deg,#64B5F6,#42A5F5)">爸</div><div class="pname2">蓝天</div><div class="prole">♂ 鸟爸</div></div>
+        <div class="parent-card"><div class="pavatar" style="background:linear-gradient(135deg,#F48FB1,#EC407A)">妈</div><div class="pname2">白云</div><div class="prole">♀ 鸟妈</div></div>
+      </div></div>
+
+      <div class="section"><div class="stitle">照片画廊</div><div class="gallery">
+        <div class="gthumb"><img src="assets/img/parrot2.jpg"></div>
+        <div class="gthumb"><img src="assets/img/parrot3.jpg"></div>
+        <div class="gthumb"><img src="assets/img/parrot4.jpg"></div>
+        <div class="gthumb"><img src="assets/img/parrot5.jpg"></div>
+        <div class="gthumb"><img src="assets/img/parrot1.jpg"></div>
+        <div class="gthumb"><img src="assets/img/parrot3.jpg"></div>
+      </div></div>
+
+      <div class="section"><div class="stitle">繁殖阶段</div><div class="timeline">
+        <div class="ti"><div class="tdot" style="background:#4CAF50"></div><div class="tdate">2026-03-15</div><div class="ttag" style="background:#70BB9B">独立进食</div><div class="tcontent">开始自己吃小米和蔬果了，成长顺利！</div></div>
+        <div class="ti"><div class="tdot" style="background:#81C784"></div><div class="tdate">2026-02-28</div><div class="ttag" style="background:#66BB6A">出窝</div><div class="tcontent">第一次走出繁殖箱，探索大世界~</div></div>
+        <div class="ti"><div class="tdot" style="background:#FFB74D"></div><div class="tdate">2026-02-20</div><div class="ttag" style="background:#FF8C42">探头</div><div class="tcontent">在洞口探头探脑，好奇的小家伙</div></div>
+        <div class="ti"><div class="tdot" style="background:#EF5350"></div><div class="tdate">2026-01-28</div><div class="ttag" style="background:#EF5350">破壳</div><div class="tcontent">第1只破壳！健康活泼的男宝宝</div></div>
+        <div class="ti"><div class="tdot" style="background:#AB47BC"></div><div class="tdate">2026-01-05</div><div class="ttag" style="background:#AB47BC">孵化</div><div class="tcontent">进入孵化期，鸟妈妈开始坐窝</div></div>
+        <div class="ti"><div class="tdot" style="background:#42A5F5"></div><div class="tdate">2025-12-28</div><div class="ttag" style="background:#42A5F5">下蛋</div><div class="tcontent">产下5枚蛋，期待新生命的到来</div></div>
+      </div></div>
+      <div class="spacer"></div>
+    </div>
+
+    <div class="bottom-nav"><div class="nav-pill">
+      <div class="nitem active"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>首页</span></div>
+      <div class="nitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg><span>繁殖</span></div>
+      <div class="nitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><span>知识库</span></div>
+      <div class="nitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span>设置</span></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 3: FORM ===== -->
+<div class="phone">
+  <div class="screen" id="s2">
+    <div class="bg-photo" style="background-image:url('assets/img/forest3.jpg')"></div>
+    <div class="bg-overlay"></div>
+    <div class="ray" style="left:50%; transform:rotate(4deg); opacity:.35"></div>
+    <div class="bg-scrim"></div>
+
+    <div class="island"></div>
+    <div class="statusbar"><span>9:41</span><div class="sb-icons">
+      <div style="display:flex;align-items:flex-end;gap:2px;height:11px"><div style="width:3px;height:4px;background:currentColor;border-radius:1px"></div><div style="width:3px;height:6px;background:currentColor;border-radius:1px"></div><div style="width:3px;height:9px;background:currentColor;border-radius:1px"></div><div style="width:3px;height:11px;background:currentColor;border-radius:1px"></div></div>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" style="color:#103a5e"><path d="M8 11.5a1 1 0 100-2 1 1 0 000 2z" fill="currentColor"/><path d="M3 7.5a7 7 0 0110 0" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M1 4.5a11 11 0 0114 0" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.7"/></svg>
+      <div style="width:26px;height:12px;border:1.5px solid currentColor;border-radius:3px;padding:1px;position:relative;opacity:0.85"><div style="width:75%;height:100%;background:currentColor;border-radius:1px"></div><div style="position:absolute;top:3px;right:-3px;width:2px;height:6px;background:currentColor;border-radius:0 1px 1px 0"></div></div>
+    </div></div>
+
+    <div class="content">
+      <div class="phead" style="padding-top:6px">
+        <div class="ptitle"><div style="width:28px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="#103a5e" stroke-width="2.5" width="22" height="22"><path d="M15 18l-6-6 6-6"/></svg></div></div>
+        <span class="pname" style="font-size:18px">新增档案</span>
+        <div style="width:28px"></div>
+      </div>
+
+      <div class="fgroup"><div class="flabel">头像照片</div>
+        <div class="upzone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><p>点击上传头像</p><span style="font-size:11.5px;color:#5f87ab">支持正方形剪裁</span></div>
+      </div>
+      <div class="fgroup"><div class="flabel"><span class="req">*</span> 昵称</div><input class="finput" placeholder="给小鸟取个名字吧"></div>
+      <div class="fgroup"><div class="flabel"><span class="req">*</span> 性别</div><div class="radio-grp"><div class="ropt sel">♂ 公</div><div class="ropt">♀ 母</div><div class="ropt">未知</div></div></div>
+      <div class="fgroup"><div class="flabel"><span class="req">*</span> 品种</div><input class="finput" placeholder="选择或输入品种标签" style="cursor:pointer"></div>
+      <div class="frow">
+        <div class="fgroup" style="margin-bottom:0"><div class="flabel">基因型</div><input class="finput" placeholder="选填"></div>
+        <div class="fgroup" style="margin-bottom:0"><div class="flabel">脚环号</div><input class="finput" placeholder="选填"></div>
+      </div>
+      <div class="fgroup"><div class="flabel"><span class="req">*</span> 出生日期</div><div class="dopt-grp"><div class="dopt sel">年月日</div><div class="dopt">仅年月</div><div class="dopt">仅年份</div><div class="dopt">未知</div></div></div>
+      <div class="frow">
+        <div class="fgroup" style="margin-bottom:0"><div class="flabel">来源</div><input class="finput" placeholder="自繁/购入/赠与"></div>
+        <div class="fgroup" style="margin-bottom:0"><div class="flabel">状态</div><div class="radio-grp"><div class="ropt sel" style="padding:8px 14px;font-size:13px">在养</div></div></div>
+      </div>
+      <div class="fgroup"><div class="flabel">备注</div><input class="finput" placeholder="选填，最多50字"></div>
+      <div class="fgroup"><div class="flabel">鸟爸</div><input class="finput" placeholder="选择已有公鸟或填写描述" style="cursor:pointer"></div>
+      <div class="fgroup"><div class="flabel">鸟妈</div><input class="finput" placeholder="选择已有母鸟或填写描述" style="cursor:pointer"></div>
+      <div class="spacer"></div>
+    </div>
+
+    <div class="save-bar"><button class="save-btn">保存档案</button></div>
+    <div class="bottom-nav"><div class="nav-pill">
+      <div class="nitem active"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>首页</span></div>
+      <div class="nitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg><span>繁殖</span></div>
+      <div class="nitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><span>知识库</span></div>
+      <div class="nitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span>设置</span></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 4: BREEDING ===== -->
+<div class="phone">
+  <div class="screen" id="s3">
+    <div class="bg-photo" style="background-image:url('assets/img/forest4.jpg')"></div>
+    <div class="bg-overlay"></div>
+    <div class="ray" style="left:16%; transform:rotate(-10deg)"></div>
+    <div class="ray" style="left:66%; transform:rotate(10deg); opacity:.3"></div>
+    <div class="bg-scrim"></div>
+
+    <div class="island"></div>
+    <div class="statusbar"><span>9:41</span><div class="sb-icons">
+      <div style="display:flex;align-items:flex-end;gap:2px;height:11px"><div style="width:3px;height:4px;background:currentColor;border-radius:1px"></div><div style="width:3px;height:6px;background:currentColor;border-radius:1px"></div><div style="width:3px;height:9px;background:currentColor;border-radius:1px"></div><div style="width:3px;height:11px;background:currentColor;border-radius:1px"></div></div>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" style="color:#103a5e"><path d="M8 11.5a1 1 0 100-2 1 1 0 000 2z" fill="currentColor"/><path d="M3 7.5a7 7 0 0110 0" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M1 4.5a11 11 0 0114 0" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.7"/></svg>
+      <div style="width:26px;height:12px;border:1.5px solid currentColor;border-radius:3px;padding:1px;position:relative;opacity:0.85"><div style="width:75%;height:100%;background:currentColor;border-radius:1px"></div><div style="position:absolute;top:3px;right:-3px;width:2px;height:6px;background:currentColor;border-radius:0 1px 1px 0"></div></div>
+    </div></div>
+
+    <div class="content">
+      <div class="phead">
+        <div class="ptitle"><div class="plogo" style="background:linear-gradient(135deg,#70BB9B,#4DB6AC)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg></div><span class="pname">繁殖追踪</span></div>
+        <div class="haction"><svg viewBox="0 0 24 24" fill="none" stroke="#2c5680" stroke-width="2" width="18" height="18"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+      </div>
+
+      <div class="ccard pair-card">
+        <div class="pair-head">
+          <div class="psm"><img src="assets/img/parrot2.jpg"></div>
+          <svg class="pheart" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <div class="psm"><img src="assets/img/parrot3.jpg"></div>
+          <div class="pnames"><div class="pn-text">蓝天 ♥ 白云</div></div>
+        </div>
+        <div class="stats">
+          <div class="sbadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>总计 3 窝</div>
+          <div class="sbadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>出壳 11 只</div>
+        </div>
+        <div class="pevents">
+          <div class="ev"><div class="ev-dot ev-active"></div><div class="ev-info"><div class="ev-range">2026-01-05 ~ 进行中</div><div class="ev-desc">已记录 6 个阶段</div></div><span class="barrow">›</span></div>
+          <div class="ev"><div class="ev-dot ev-done"></div><div class="ev-info"><div class="ev-range">2025-06-10 ~ 2025-08-20</div><div class="ev-desc">已完成 · 出壳 4 只</div></div><span class="barrow">›</span></div>
+          <div class="ev"><div class="ev-dot ev-done"></div><div class="ev-info"><div class="ev-range">2025-02-15 ~ 2025-04-30</div><div class="ev-desc">已完成 · 出壳 5 只</div></div><span class="barrow">›</span></div>
+        </div>
+      </div>
+
+      <div class="ccard pair-card">
+        <div class="pair-head">
+          <div class="psm"><img src="assets/img/parrot4.jpg"></div>
+          <svg class="pheart" viewBox="0 0 24 24" fill="#F48FB1"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <div class="psm"><img src="assets/img/parrot5.jpg"></div>
+          <div class="pnames"><div class="pn-text">橙子 ♥ 云朵</div></div>
+        </div>
+        <div class="stats">
+          <div class="sbadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>总计 1 窝</div>
+          <div class="sbadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>出壳 3 只</div>
+        </div>
+        <div class="pevents">
+          <div class="ev"><div class="ev-dot ev-fail"></div><div class="ev-info"><div class="ev-range">2026-04-01 ~ 2026-04-15</div><div class="ev-desc">失败 · 蛋未受精</div></div><span class="barrow">›</span></div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+    </div>
+
+    <button class="fab" style="background:linear-gradient(135deg,#70BB9B,#4DB6AC)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <div class="bottom-nav"><div class="nav-pill">
+      <div class="nitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>首页</span></div>
+      <div class="nitem active"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg><span>繁殖</span></div>
+      <div class="nitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><span>知识库</span></div>
+      <div class="nitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span>设置</span></div>
+    </div></div>
+  </div>
+</div>
+
+<script>
+function switchPage(idx){ document.querySelectorAll('.screen').forEach((s,i)=>s.classList.toggle('active',i===idx));
+  document.querySelectorAll('#navBar button').forEach((b,i)=>b.classList.toggle('active',i===idx)); }
+</script>
+</body>
+</html>

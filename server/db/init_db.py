@@ -1,0 +1,110 @@
+"""初始化 SQLite 数据库：建表 + 写入预设标签 + 系统保留【未知】标签。
+
+运行：
+    python server/db/init_db.py
+也可在 app.py 启动时自动调用（幂等）。
+"""
+from __future__ import annotations
+
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+
+from server.config import DB_PATH, RESERVED_UNKNOWN_TAG_ID
+
+SCHEMA_PATH = Path(__file__).resolve().parent / "schema.sql"
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def get_conn() -> sqlite3.Connection:
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA foreign_keys=OFF")  # 业务层负责级联
+    return conn
+
+
+def init_schema(conn: sqlite3.Connection) -> None:
+    sql = SCHEMA_PATH.read_text(encoding="utf-8")
+    conn.executescript(sql)
+    conn.commit()
+
+
+# 预设标签：category -> [(name, max_chars)]
+PRESET_TAGS: dict[str, list[tuple[str, int]]] = {
+    "breed": [
+        ("原始灰", 6),
+        ("珍珠", 6),
+        ("古铜", 6),
+        ("黄化", 6),
+    ],
+    "breeding_stage": [
+        ("下蛋", 4),
+        ("孵化", 4),
+        ("破壳", 4),
+        ("更换垫料", 4),
+        ("探头", 4),
+        ("出窝", 4),
+        ("独立进食", 4),
+    ],
+    "knowledge_category": [
+        ("配对遗传", 6),
+        ("常见病学", 6),
+        ("饲养技巧", 6),
+    ],
+    "genotype": [
+        ("单显银", 6),
+        ("双显银", 6),
+        ("派特", 6),
+    ],  # 基因型预设标签
+}
+
+
+def init_tags(conn: sqlite3.Connection) -> None:
+    now = _now()
+    cur = conn.cursor()
+    # 系统保留【未知】标签（隐藏，不参与列表展示，除非有引用）
+    cur.execute(
+        """
+        INSERT OR IGNORE INTO tag (id, name, category, is_preset, max_chars, created_at, updated_at)
+        VALUES (?, '【未知】', 'breed', 0, 6, ?, ?)
+        """,
+        (RESERVED_UNKNOWN_TAG_ID, now, now),
+    )
+    # 预设标签
+    for category, items in PRESET_TAGS.items():
+        if category == "genotype":
+            max_chars = 6
+        else:
+            max_chars = items[0][1] if items else 6
+        for name, mc in items:
+            tag_id = f"preset_{category}_{name}"
+            cur.execute(
+                """
+                INSERT OR IGNORE INTO tag (id, name, category, is_preset, max_chars, created_at, updated_at)
+                VALUES (?, ?, ?, 1, ?, ?, ?)
+                """,
+                (tag_id, name, category, mc, now, now),
+            )
+    conn.commit()
+
+
+def init(force: bool = False) -> None:
+    db_file = Path(DB_PATH)
+    if force and db_file.exists():
+        db_file.unlink()
+    db_file.parent.mkdir(parents=True, exist_ok=True)
+    conn = get_conn()
+    try:
+        init_schema(conn)
+        init_tags(conn)
+        print(f"[init_db] 数据库初始化完成：{DB_PATH}")
+    finally:
+        conn.close()
+
+
+if __name__ == "__main__":
+    init()

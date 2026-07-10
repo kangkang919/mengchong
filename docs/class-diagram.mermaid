@@ -1,0 +1,85 @@
+classDiagram
+    class Tag {
+        +string id
+        +string name
+        +enum category
+        +bool isPreset
+        +int maxChars
+        +datetime createdAt
+        +datetime updatedAt
+    }
+    class Bird {
+        +string id
+        +string name
+        +enum sex
+        +string breedTagId
+        +string genotypeTagId
+        +string ringId
+        +enum birthDateMode
+        +int birthYear
+        +int birthMonth
+        +int birthDay
+        +string avatarPhotoId
+        +string source
+        +string notes
+        +enum status
+        +enum transferType
+        +string transferNote
+        +date deathDate
+        +enum deathCause
+        +string deathNote
+        +enum fatherType
+        +string fatherBirdId
+        +string fatherText
+        +enum motherType
+        +string motherBirdId
+        +string motherText
+    }
+    class Photo {
+        +string id
+        +string ossKey
+        +string thumbnailKey
+        +int originalSize
+        +int width
+        +int height
+        +bool isAvatar
+        +string croppedKey
+    }
+    class BreedingEvent {
+        +string id
+        +string fatherBirdId
+        +string motherBirdId
+        +date startDate
+        +enum status
+        +string notes
+    }
+    class BreedingStage {
+        +string id
+        +string breedingEventId
+        +string tagId
+        +date date
+        +string content
+        +int eggCount
+        +int hatchCount
+        +string chickIds_json
+    }
+    class KnowledgeEntry {
+        +string id
+        +string title
+        +string categoryTagId
+        +string content
+        +string sourceUrl
+    }
+    Bird "1" --> "1" Tag : breedTagId
+    Bird "0..1" --> "1" Tag : genotypeTagId
+    Bird "0..1" --> "1" Bird : fatherBirdId
+    Bird "0..1" --> "1" Bird : motherBirdId
+    BreedingEvent "1" --> "1" Bird : fatherBirdId(male)
+    BreedingEvent "1" --> "1" Bird : motherBirdId(female)
+    BreedingEvent "1" --> "0..*" BreedingStage : 1:N
+    BreedingStage "1" --> "1" Tag : tagId(阶段标签)
+    BreedingStage "0..*" --> "0..*" Bird : chickIds(破壳幼鸟)
+    KnowledgeEntry "1" --> "1" Tag : categoryTagId
+    Bird "0..*" --> "0..*" Photo : bird_photo(role)
+    BreedingStage "0..*" --> "0..*" Photo : stage_photo
+    KnowledgeEntry "0..*" --> "0..*" Photo : knowledge_photo

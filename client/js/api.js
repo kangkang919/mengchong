@@ -1,0 +1,72 @@
+/* ============================================================
+ * api.js —— API 请求封装
+ * basePath=/api，统一错误解析，超时 5s。业务数据不缓存（PRD §9.1）。
+ * ============================================================ */
+export const API = (() => {
+  const BASE = '/api';
+  const TIMEOUT = 5000;
+
+  function _buildUrl(path, query) {
+    let url = BASE + path;
+    if (query) {
+      const qs = Object.keys(query)
+        .filter((k) => query[k] !== undefined && query[k] !== null && query[k] !== '')
+        .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(query[k])}`)
+        .join('&');
+      if (qs) url += (url.includes('?') ? '&' : '?') + qs;
+    }
+    return url;
+  }
+
+  function _timeout(ms) {
+    return new Promise((_, reject) => setTimeout(() => reject(new Error('请求超时')), ms));
+  }
+
+  async function request(path, { method = 'GET', query, body, isForm = false, timeout = TIMEOUT } = {}) {
+    const url = _buildUrl(path, query);
+    const opts = { method, headers: {} };
+    if (body && !isForm) {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(body);
+    } else if (isForm) {
+      opts.body = body; // FormData
+    }
+    try {
+      const resp = await Promise.race([fetch(url, opts), _timeout(timeout)]);
+      let json;
+      const ct = resp.headers.get('Content-Type') || '';
+      if (ct.includes('application/json')) {
+        json = await resp.json();
+      } else {
+        // 非 JSON（如导出文件、重定向）——原样返回
+        return { _raw: resp };
+      }
+      if (json.code !== 0) {
+        const err = new Error(json.message || '请求失败');
+        err.code = json.code;
+        throw err;
+      }
+      return json.data;
+    } catch (e) {
+      if (e.message === '请求超时') throw e;
+      if (!navigator.onLine) {
+        const err = new Error('无网络连接');
+        err.offline = true;
+        throw err;
+      }
+      throw e;
+    }
+  }
+
+  return {
+    get: (path, query) => request(path, { method: 'GET', query }),
+    post: (path, body, opts = {}) => request(path, { method: 'POST', body, ...opts }),
+    put: (path, body, opts = {}) => request(path, { method: 'PUT', body, ...opts }),
+    del: (path, query) => request(path, { method: 'DELETE', query }),
+    // 原样 fetch（导出下载用）
+    rawGet: (path, query) => request(path, { method: 'GET', query }),
+    _buildUrl,
+  };
+})();
+
+window.API = API;

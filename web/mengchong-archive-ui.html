@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>萌宠档案 — 新海诚风格UI设计稿</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --sky-top: #4A90D9;
+    --sky-mid: #87CEEB;
+    --sky-bottom: #B8E0F0;
+    --cloud-white: rgba(255,255,255,0.92);
+    --cloud-shadow: rgba(120,180,220,0.15);
+    --water-deep: #1E6091;
+    --water-mid: #3A8BC2;
+    --water-light: #7EC8E3;
+    --water-reflection: rgba(255,255,255,0.25);
+    --accent-warm: #FF9A6C;
+    --accent-orange: #FF8C42;
+    --text-dark: #1a3a5c;
+    --text-mid: #3d6a8c;
+    --text-light: #5a8ab5;
+    --card-bg: rgba(255,255,255,0.78);
+    --card-border: rgba(255,255,255,0.55);
+    --glass-bg: rgba(255,255,255,0.35);
+    --glass-border: rgba(255,255,255,0.4);
+    --tag-breed: #5BA8D0;
+    --tag-stage: #70BB9B;
+    --status-keeping: #4CAF50;
+    --status-transferred: #9E9E9E;
+    --status-deceased: #FF7043;
+  }
+
+  body {
+    font-family: 'Noto Sans SC', -apple-system, sans-serif;
+    background: linear-gradient(180deg, #e8f4fc 0%, #cce8f6 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .page-nav {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 1000; display: flex; gap: 8px; background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(12px); padding: 8px 16px; border-radius: 28px;
+    box-shadow: 0 4px 24px rgba(30,96,145,0.12), 0 1px 3px rgba(0,0,0,0.06);
+    border: 1px solid var(--glass-border);
+  }
+  .page-nav button {
+    font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500;
+    padding: 6px 16px; border: none; border-radius: 18px; cursor: pointer;
+    background: transparent; color: var(--text-mid); transition: all 0.25s ease;
+  }
+  .page-nav button:hover { background: rgba(74,144,217,0.08); }
+  .page-nav button.active { background: linear-gradient(135deg, #4A90D9, #5BA8D0); color: white; box-shadow: 0 2px 10px rgba(74,144,217,0.3); }
+
+  .phone-frame {
+    width: 375px; height: 812px; border-radius: 44px; overflow: hidden;
+    position: relative; box-shadow:
+      0 0 0 11px #1a1a1a,
+      0 0 0 13px #333,
+      0 24px 60px rgba(30,96,145,0.25),
+      0 8px 24px rgba(0,0,0,0.1);
+    flex-shrink: 0;
+  }
+
+  .screen { display: none; width: 100%; height: 100%; position: relative; overflow: hidden; }
+  .screen.active { display: block; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:scale(0.97)} to{opacity:1;transform:scale(1)} }
+
+  /* ===== SHINKAI SKY BACKGROUND ===== */
+  .sky-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg,
+      var(--sky-top) 0%,
+      var(--sky-mid) 45%,
+      var(--sky-bottom) 75%,
+      #d4ecf7 88%,
+      #e8f4fc 100%
+    );
+  }
+  .clouds-layer {
+    position: absolute; top: 0; left: 0; width: 100%; height: 50%;
+    overflow: hidden; opacity: 0.85;
+  }
+  .cloud {
+    position: absolute; background: var(--cloud-white);
+    border-radius: 100px; filter: blur(1px);
+    box-shadow: 0 4px 20px var(--cloud-shadow), inset 0 -4px 12px rgba(200,225,245,0.4);
+  }
+  .c1 { width: 160px; height: 40px; top: 32px; left: -20px; opacity: 0.7; }
+  .c2 { width: 200px; height: 52px; top: 56px; right: -40px; opacity: 0.6; }
+  .c3 { width: 140px; height: 34px; top: 100px; left: 30%; opacity: 0.5; }
+  .c4 { width: 180px; height: 46px; top: 14px; left: 45%; opacity: 0.65; }
+  .c5 { width: 120px; height: 30px; top: 80px; left: 60%; opacity: 0.45; }
+
+  /* Water reflection area */
+  .water-area {
+    position: absolute; bottom: 0; left: 0; width: 100%; height: 38%;
+    background: linear-gradient(180deg,
+      transparent 0%,
+      rgba(126,206,227,0.12) 15%,
+      rgba(126,206,227,0.22) 40%,
+      rgba(58,139,194,0.18) 70%,
+      rgba(30,96,145,0.15) 100%
+    );
+    overflow: hidden;
+  }
+  .water-line {
+    position: absolute; left: 0; width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  }
+
+  /* Light rays */
+  .light-ray {
+    position: absolute; top: 0; width: 80px; height: 100%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 70%);
+    transform: skewX(-8deg); opacity: 0.5;
+  }
+
+  /* Status bar */
+  .status-bar {
+    position: absolute; top: 0; left: 0; right: 0; height: 62px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    padding: 0 28px 8px; z-index: 50;
+    font-size: 14px; font-weight: 600; color: var(--text-dark);
+  }
+
+  /* Content wrapper */
+  .content {
+    position: absolute; top: 62px; left: 0; right: 0; bottom: 86px;
+    overflow-y: auto; overflow-x: hidden;
+    padding: 0 16px; z-index: 10;
+  }
+  .content::-webkit-scrollbar { display: none; }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 86px;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 12px 24px 28px; z-index: 50;
+  }
+  .nav-pill {
+    display: flex; width: 100%; max-width: 340px; height: 58px;
+    background: rgba(255,255,255,0.78); backdrop-filter: blur(20px);
+    border-radius: 30px; border: 1px solid var(--glass-border);
+    box-shadow: 0 4px 24px rgba(30,96,145,0.1), 0 1px 4px rgba(0,0,0,0.04);
+    overflow: hidden;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; cursor: pointer; transition: all 0.25s ease; border-radius: 26px;
+    position: relative;
+  }
+  .nav-item svg { width: 20px; height: 20px; transition: all 0.25s; }
+  .nav-item span { font-size: 9.5px; font-weight: 600; letter-spacing: 0.5px;
+    color: var(--text-light); text-transform: uppercase; transition: color 0.25s; }
+  .nav-item.active { background: linear-gradient(135deg, var(--sky-top), var(--sky-mid)); }
+  .nav-item.active svg { filter: drop-shadow(0 1px 2px rgba(0,0,0,0.15)); }
+  .nav-item.active span { color: white; }
+
+  /* Cards */
+  .card {
+    background: var(--card-bg); backdrop-filter: blur(16px);
+    border-radius: 18px; border: 1px solid var(--card-border);
+    box-shadow: 0 4px 24px rgba(30,96,145,0.08), 0 1px 3px rgba(0,0,0,0.04);
+    overflow: hidden; transition: transform 0.2s ease;
+  }
+  .card:active { transform: scale(0.98); }
+
+  /* Bird card */
+  .bird-card {
+    display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+    margin-bottom: 12px; cursor: pointer;
+  }
+  .bird-avatar {
+    width: 56px; height: 56px; border-radius: 50%; overflow: hidden;
+    flex-shrink: 0; border: 2.5px solid rgba(255,255,255,0.7);
+    box-shadow: 0 2px 12px rgba(30,96,145,0.12);
+  }
+  .bird-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .bird-avatar-placeholder {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 700; color: white;
+    background: linear-gradient(135deg, var(--sky-mid), var(--sky-top));
+  }
+  .bird-info { flex: 1; min-width: 0; }
+  .bird-name { font-size: 17px; font-weight: 700; color: var(--text-dark); margin-bottom: 3px; }
+  .bird-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    display: inline-block; padding: 2px 10px; border-radius: 10px;
+    font-size: 11px; font-weight: 500; color: white;
+  }
+  .tag-breed { background: linear-gradient(135deg, #5BA8D0, #4A90D9); }
+  .tag-gender-male { background: linear-gradient(135deg, #64B5F6, #42A5F5); }
+  .tag-gender-female { background: linear-gradient(135deg, #F48FB1, #EC407A); }
+  .tag-status { font-size: 10px; padding: 1px 7px; border-radius: 6px; }
+  .tag-status-keeping { background: var(--status-keeping); }
+  .tag-status-transferred { background: var(--status-transferred); color: #666; }
+  .bird-arrow { color: var(--text-light); font-size: 18px; flex-shrink: 0; }
+
+  /* Header */
+  .page-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 0 12px;
+  }
+  .app-title {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .app-logo {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-orange), var(--accent-warm));
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 16px; font-weight: 700;
+    box-shadow: 0 2px 10px rgba(255,140,66,0.3);
+  }
+  .app-name { font-size: 20px; font-weight: 700; color: var(--text-dark);
+    font-family: 'Noto Serif SC', serif; letter-spacing: 1px;
+  }
+  .header-action { width: 36px; height: 36px; border-radius: 50%;
+    background: var(--glass-bg); backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+
+  /* Tabs */
+  .view-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .tab-btn {
+    padding: 7px 18px; border-radius: 20px; font-size: 13px; font-weight: 500;
+    border: none; cursor: pointer; transition: all 0.25s;
+    background: var(--glass-bg); color: var(--text-mid);
+    backdrop-filter: blur(8px);
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--sky-top), #6BAAD9);
+    color: white; box-shadow: 0 2px 10px rgba(74,144,217,0.25);
+  }
+
+  /* Search bar */
+  .search-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .search-box {
+    flex: 1; display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; border-radius: 14px;
+    background: var(--card-bg); backdrop-filter: blur(12px);
+    border: 1px solid var(--card-border);
+  }
+  .search-box svg { width: 17px; height: 17px; color: var(--text-light); flex-shrink: 0; }
+  .search-box input {
+    border: none; background: none; outline: none; font-size: 14px;
+    color: var(--text-dark); width: 100%; font-family: inherit;
+  }
+  .search-box input::placeholder { color: var(--text-light); }
+  .filter-btn {
+    padding: 10px 12px; border-radius: 14px; background: var(--card-bg);
+    backdrop-filter: blur(12px); border: 1px solid var(--card-border);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .filter-btn svg { width: 17px; height: 17px; color: var(--text-light); }
+
+  /* FAB */
+  .fab {
+    position: absolute; bottom: 102px; right: 20px; width: 54px; height: 54px;
+    border-radius: 50%; background: linear-gradient(135deg, var(--accent-orange), #FF7B3A);
+    color: white; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 20px rgba(255,140,66,0.4), 0 2px 6px rgba(0,0,0,0.1);
+    z-index: 40; transition: transform 0.2s;
+  }
+  .fab:hover { transform: scale(1.05); }
+  .fab svg { width: 26px; height: 26px; }
+
+  /* ===== DETAIL PAGE ===== */
+  .detail-hero {
+    position: relative; height: 240px; display: flex; flex-direction: column;
+    align-items: center; padding-top: 20px;
+  }
+  .detail-avatar-wrap {
+    width: 100px; height: 100px; border-radius: 50%; overflow: hidden;
+    border: 3.5px solid rgba(255,255,255,0.85);
+    box-shadow: 0 6px 28px rgba(30,96,145,0.2), 0 2px 8px rgba(0,0,0,0.06);
+    background: linear-gradient(135deg, var(--sky-mid), var(--sky-top));
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 40px; font-weight: 700;
+  }
+  .detail-name { font-size: 24px; font-weight: 700; color: var(--text-dark);
+    margin-top: 12px; font-family: 'Noto Serif SC', serif; }
+  .detail-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+  .detail-age { font-size: 13px; color: var(--text-light); margin-top: 4px; }
+  .detail-edit-btn {
+    position: absolute; top: 8px; right: 12px; width: 34px; height: 34px;
+    border-radius: 50%; background: var(--card-bg); backdrop-filter: blur(10px);
+    border: 1px solid var(--card-border); display: flex; align-items: center;
+    justify-content: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .detail-edit-btn svg { width: 16px; height: 16px; color: var(--text-mid); }
+
+  .info-section { margin-top: 16px; }
+  .section-title {
+    font-size: 15px; font-weight: 700; color: var(--text-dark);
+    margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+  }
+  .section-title::before {
+    content:''; width: 3px; height: 16px; border-radius: 2px;
+    background: linear-gradient(180deg, var(--sky-top), var(--accent-orange));
+  }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .info-item {
+    background: var(--card-bg); backdrop-filter: blur(10px);
+    border-radius: 12px; padding: 11px 13px; border: 1px solid var(--card-border);
+  }
+  .info-label { font-size: 11px; color: var(--text-light); margin-bottom: 3px; }
+  .info-value { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+
+  .parent-section { margin-top: 14px; }
+  .parent-row { display: flex; gap: 10px; }
+  .parent-card {
+    flex: 1; background: var(--card-bg); backdrop-filter: blur(10px);
+    border-radius: 14px; padding: 12px; border: 1px solid var(--card-border);
+    text-align: center;
+  }
+  .parent-avatar {
+    width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 6px;
+    background: linear-gradient(135deg, #81D4FA, #4FC3F7);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 18px; font-weight: 700;
+  }
+  .parent-name { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+  .parent-role { font-size: 11px; color: var(--text-light); }
+
+  .photo-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .photo-thumb {
+    aspect-ratio: 1; border-radius: 12px; overflow: hidden;
+    background: linear-gradient(135deg, #cde8f5, #a8d4ea);
+  }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+  .timeline { margin-top: 14px; position: relative; padding-left: 24px; }
+  .timeline::before {
+    content:''; position: absolute; left: 9px; top: 6px; bottom: 6px;
+    width: 2px; background: linear-gradient(180deg, var(--sky-top), var(--accent-orange));
+    border-radius: 1px; opacity: 0.3;
+  }
+  .timeline-item { position: relative; margin-bottom: 14px; }
+  .timeline-dot {
+    position: absolute; left: -21px; top: 4px; width: 12px; height: 12px;
+    border-radius: 50%; border: 2.5px solid white;
+    box-shadow: 0 1px 4px rgba(30,96,145,0.15);
+  }
+  .timeline-date { font-size: 11px; color: var(--text-light); margin-bottom: 2px; }
+  .timeline-tag { display: inline-block; padding: 2px 9px; border-radius: 8px;
+    font-size: 11px; font-weight: 500; color: white; margin-bottom: 3px; }
+  .timeline-content { font-size: 13px; color: var(--text-dark); line-height: 1.5; }
+  .timeline-photos { display: flex; gap: 6px; margin-top: 6px; }
+  .timeline-photos .photo-thumb { width: 56px; height: 56px; }
+
+  /* ===== FORM PAGE ===== */
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 6px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .required { color: #FF7043; }
+  .form-input {
+    width: 100%; padding: 12px 15px; border-radius: 14px; border: 1.5px solid var(--card-border);
+    background: var(--card-bg); backdrop-filter: blur(10px);
+    font-size: 15px; color: var(--text-dark); outline: none;
+    font-family: 'Noto Sans SC', sans-serif; transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--sky-top); }
+  .form-input::placeholder { color: var(--text-light); }
+  .form-row { display: flex; gap: 10px; }
+  .form-row > * { flex: 1; }
+
+  .radio-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .radio-opt {
+    padding: 9px 18px; border-radius: 12px; font-size: 14px; font-weight: 500;
+    border: 1.5px solid var(--card-border); background: var(--card-bg);
+    cursor: pointer; transition: all 0.2s; color: var(--text-mid);
+  }
+  .radio-opt.selected { border-color: var(--sky-top); background: linear-gradient(135deg, rgba(74,144,217,0.1), rgba(91,168,208,0.08)); color: var(--sky-top); }
+  .date-options { display: flex; gap: 6px; flex-wrap: wrap; }
+  .date-opt {
+    padding: 7px 14px; border-radius: 10px; font-size: 13px;
+    border: 1.5px solid var(--card-border); background: var(--card-bg);
+    cursor: pointer; color: var(--text-mid); transition: all 0.2s;
+  }
+  .date-opt.selected { border-color: var(--accent-orange); color: var(--accent-orange); background: rgba(255,140,66,0.06); }
+
+  .avatar-upload {
+    width: 100%; height: 160px; border-radius: 18px; border: 2px dashed var(--card-border);
+    background: var(--card-bg); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+    transition: all 0.2s; backdrop-filter: blur(8px);
+  }
+  .avatar-upload:hover { border-color: var(--sky-top); background: rgba(74,144,217,0.04); }
+  .avatar-upload svg { width: 40px; height: 40px; color: var(--text-light); }
+  .avatar-upload p { font-size: 14px; color: var(--text-light); }
+  .avatar-upload .hint { font-size: 12px; color: var(--text-light); opacity: 0.7; }
+
+  .save-bar {
+    position: absolute; bottom: 86px; left: 0; right: 0; padding: 12px 16px;
+    background: linear-gradient(180deg, transparent, rgba(232,244,252,0.95) 20%);
+    z-index: 30;
+  }
+  .save-btn {
+    width: 100%; padding: 15px; border-radius: 16px; border: none;
+    background: linear-gradient(135deg, var(--sky-top), #6BAAD9);
+    color: white; font-size: 16px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(74,144,217,0.3);
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+
+  /* ===== BREEDING PAGE ===== */
+  .pair-card {
+    padding: 16px; margin-bottom: 12px; cursor: pointer;
+  }
+  .pair-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .pair-avatar-sm {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 16px; font-weight: 700;
+  }
+  .pair-heart {
+    width: 24px; height: 24px; color: var(--accent-orange);
+  }
+  .pair-names { flex: 1; }
+  .pair-names-text { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+  .pair-stats { display: flex; gap: 12px; margin-top: 8px; }
+  .stat-badge {
+    display: flex; align-items: center; gap: 5px; padding: 5px 12px;
+    border-radius: 10px; font-size: 12px; font-weight: 500;
+    background: rgba(74,144,217,0.08); color: var(--sky-top);
+  }
+  .stat-badge svg { width: 14px; height: 14px; }
+  .pair-events { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--card-border); }
+  .event-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 0;
+    border-bottom: 1px solid rgba(200,225,245,0.5);
+  }
+  .event-item:last-child { border: none; }
+  .event-status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .event-status-active { background: #4CAF50; box-shadow: 0 0 6px rgba(76,175,80,0.4); }
+  .event-status-completed { background: #9E9E9E; }
+  .event-status-failed { background: #FF7043; }
+  .event-info { flex: 1; }
+  .event-date-range { font-size: 12px; color: var(--text-light); }
+  .event-stages-count { font-size: 12px; color: var(--text-mid); margin-top: 1px; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center; padding: 40px 20px;
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.6; }
+  .empty-text { font-size: 15px; color: var(--text-mid); margin-bottom: 4px; }
+  .empty-hint { font-size: 13px; color: var(--text-light); }
+</style>
+</head>
+<body>
+
+<!-- Page Navigation -->
+<nav class="page-nav" id="pageNav">
+  <button class="active" onclick="switchPage(0)">首页</button>
+  <button onclick="switchPage(1)">档案详情</button>
+  <button onclick="switchPage(2)">新增档案</button>
+  <button onclick="switchPage(3)">繁殖追踪</button>
+</nav>
+
+<!-- ============ SCREEN 1: HOME / BIRD LIST ============ -->
+<div class="phone-frame">
+  <div class="screen active" id="screen0">
+    <!-- Sky bg -->
+    <div class="sky-bg"></div>
+    <div class="clouds-layer">
+      <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="cloud c4"></div><div class="cloud c5"></div>
+    </div>
+    <div class="light-ray" style="left:15%"></div>
+    <div class="light-ray" style="left:65%;opacity:0.3"></div>
+    <div class="water-area">
+      <div class="water-line" style="top:0"></div>
+      <div class="water-line" style="top:25%"></div>
+      <div class="water-line" style="top:55%"></div>
+      <div class="water-line" style="top:82%;opacity:0.5"></div>
+    </div>
+
+    <div class="status-bar"><span>9:41</span><span>&#x1f4f1;&#xfe0f;</span></div>
+
+    <div class="content">
+      <div class="page-header">
+        <div class="app-title">
+          <div class="app-logo">&#x1f426;</div>
+          <span class="app-name">萌宠档案</span>
+        </div>
+        <div class="header-action">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </div>
+      </div>
+
+      <div class="view-tabs">
+        <button class="tab-btn active">在养 (4)</button>
+        <button class="tab-btn">全部 (6)</button>
+      </div>
+
+      <div class="search-row">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16 16l4 4" stroke-linecap="round"/></svg>
+          <input placeholder="搜索昵称或脚环号...">
+        </div>
+        <div class="filter-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        </div>
+      </div>
+
+      <!-- Bird cards -->
+      <div class="card bird-card">
+        <div class="bird-avatar">
+          <div class="bird-avatar-placeholder">小</div>
+        </div>
+        <div class="bird-info">
+          <div class="bird-name">小太阳 &#x2600;</div>
+          <div class="bird-meta">
+            <span class="tag tag-breed">原始灰</span>
+            <span class="tag tag-gender-male">&#x2642; 公</span>
+            <span class="tag tag-status tag-status-keeping">在养</span>
+          </div>
+        </div>
+        <span class="bird-arrow">&#x203a;</span>
+      </div>
+
+      <div class="card bird-card">
+        <div class="bird-avatar">
+          <div class="bird-avatar-placeholder" style="background:linear-gradient(135deg,#F48FB1,#EC407A)">雪</div>
+        </div>
+        <div class="bird-info">
+          <div class="bird-name">&#x2744; 雪球</div>
+          <div class="bird-meta">
+            <span class="tag tag-breed">珍珠</span>
+            <span class="tag tag-gender-female">&#x2640; 母</span>
+            <span class="tag tag-status tag-status-keeping">在养</span>
+          </div>
+        </div>
+        <span class="bird-arrow">&#x203a;</span>
+      </div>
+
+      <div class="card bird-card">
+        <div class="bird-avatar">
+          <div class="bird-avatar-placeholder" style="background:linear-gradient(135deg,#FFB74D,#FF9800)">橙</div>
+        </div>
+        <div class="bird-info">
+          <div class="bird-name">&#x1f424; 橙子</div>
+          <div class="bird-meta">
+            <span class="tag tag-breed">黄化</span>
+            <span class="tag tag-gender-male">&#x2642; 公</span>
+            <span class="tag tag-status tag-status-keeping">在养</span>
+          </div>
+        </div>
+        <span class="bird-arrow">&#x203a;</span>
+      </div>
+
+      <div class="card bird-card">
+        <div class="bird-avatar">
+          <div class="bird-avatar-placeholder" style="background:linear-gradient(135deg,#A5D6A7,#66BB6A)">云</div>
+        </div>
+        <div class="bird-info">
+          <div class="bird-name">&#x2601; 云朵</div>
+          <div class="bird-meta">
+            <span class="tag tag-breed">古铜</span>
+            <span class="tag tag-gender-female">&#x2640; 母</span>
+            <span class="tag tag-status tag-status-keeping">在养</span>
+          </div>
+        </div>
+        <span class="bird-arrow">&#x203a;</span>
+      </div>
+
+      <div style="height: 20px;"></div>
+    </div>
+
+    <button class="fab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+
+    <div class="bottom-nav">
+      <div class="nav-pill">
+        <div class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>首页</span>
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          <span>繁殖</span>
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+          <span>知识库</span>
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          <span>设置</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 2: DETAIL ============ -->
+<div class="phone-frame">
+  <div class="screen" id="screen1">
+    <div class="sky-bg"></div>
+    <div class="clouds-layer">
+      <div class="cloud c1" style="top:40px;left:-30px;width:190px;height:46px"></div>
+      <div class="cloud c2" style="top:20px;right:-50px;width:170px;height:42px"></div>
+      <div class="cloud c3" style="top:90px;left:50%;width:130px;height:32px"></div>
+    </div>
+    <div class="light-ray" style="left:30%"></div>
+    <div class="water-area">
+      <div class="water-line" style="top:0"></div>
+      <div class="water-line" style="top:30%"></div>
+      <div class="water-line" style="top:60%"></div>
+    </div>
+
+    <div class="status-bar"><span>9:41</span><span>&#x1f4f1;&#xfe0f;</span></div>
+
+    <div class="content">
+      <!-- Hero -->
+      <div class="detail-hero">
+        <div class="detail-edit-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </div>
+        <div class="detail-avatar-wrap">小</div>
+        <div class="detail-name">小太阳 &#x2600;</div>
+        <div class="detail-tags">
+          <span class="tag tag-breed">原始灰</span>
+          <span class="tag tag-gender-male">&#x2642; 公</span>
+          <span class="tag tag-status tag-status-keeping">在养</span>
+        </div>
+        <div class="detail-age">&#x1f552; 1岁3个月 &middot; 2025年3月出生</div>
+      </div>
+
+      <!-- Info Grid -->
+      <div class="info-section">
+        <div class="section-title">基本信息</div>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">脚环号</div>
+            <div class="info-value">CG-2025-012</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">来源</div>
+            <div class="info-value">自繁</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">基因型</div>
+            <div class="info-value">绿/ splits 澳闪</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">备注</div>
+            <div class="info-value">性格活泼亲人</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parents -->
+      <div class="parent-section">
+        <div class="section-title">亲鸟信息</div>
+        <div class="parent-row">
+          <div class="parent-card">
+            <div class="parent-avatar" style="background:linear-gradient(135deg,#64B5F6,#42A5F5)">爸</div>
+            <div class="parent-name">蓝天</div>
+            <div class="parent-role">&#x2642; 鸟爸</div>
+          </div>
+          <div class="parent-card">
+            <div class="parent-avatar" style="background:linear-gradient(135deg,#F48FB1,#EC407A)">妈</div>
+            <div class="parent-name">白云</div>
+            <div class="parent-role">&#x2640; 鸟妈</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Photo Gallery -->
+      <div class="info-section">
+        <div class="section-title">照片画廊</div>
+        <div class="photo-gallery">
+          <div class="photo-thumb" style="background:linear-gradient(135deg,#b8dbe8,#8fc8dd)"></div>
+          <div class="photo-thumb" style="background:linear-gradient(135deg,#a5d4e5,#82c4db)"></div>
+          <div class="photo-thumb" style="background:linear-gradient(135deg,#c2e2ef,#9fd0df)"></div>
+          <div class="photo-thumb" style="background:linear-gradient(135deg,#98cad8,#73bac8)"></div>
+          <div class="photo-thumb" style="background:linear-gradient(135deg:#bdd8e4,#99c4d4)"></div>
+          <div class="photo-thumb" style="background:linear-gradient(135deg,#aedce8,#89c6d6)"></div>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="info-section">
+        <div class="section-title">繁殖阶段</div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background:var(--status-keeping)"></div>
+            <div class="timeline-date">2026-03-15</div>
+            <div class="timeline-tag" style="background:var(--tag-stage)">独立进食</div>
+            <div class="timeline-content">开始自己吃小米和蔬果了，成长顺利！</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background:#81C784"></div>
+            <div class="timeline-date">2026-02-28</div>
+            <div class="timeline-tag" style="background:#66BB6A">出窝</div>
+            <div class="timeline-content">第一次走出繁殖箱，探索大世界~</div>
+            <div class="timeline-photos">
+              <div class="photo-thumb" style="background:linear-gradient(135deg,#c5e8f2,#a0d2e0)"></div>
+              <div class="photo-thumb" style="background:linear-gradient(135deg,#b2ddf0,#8dcce0)"></div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background:#FFB74D"></div>
+            <div class="timeline-date">2026-02-20</div>
+            <div class="timeline-tag" style="background:var(--accent-orange)">探头</div>
+            <div class="timeline-content">在洞口探头探脑，好奇的小家伙</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background:#EF5350"></div>
+            <div class="timeline-date">2026-01-28</div>
+            <div class="timeline-tag" style="background:#EF5350">破壳</div>
+            <div class="timeline-content">第1只破壳！健康活泼的男宝宝</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background:#AB47BC"></div>
+            <div class="timeline-date">2026-01-05</div>
+            <div class="timeline-tag" style="background:#AB47BC">孵化</div>
+            <div class="timeline-content">进入孵化期，鸟妈妈开始坐窝</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background:#42A5F5"></div>
+            <div class="timeline-date">2025-12-28</div>
+            <div class="timeline-tag" style="background:#42A5F5">下蛋</div>
+            <div class="timeline-content">产下5枚蛋，期待新生命的到来</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="height: 20px;"></div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-pill">
+        <div class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>首页</span>
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>
+          <span>繁殖</span>
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+          <span>知识库</span>
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          <span>设置</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 3: NEW FORM ============ -->
+<div class="phone-frame">
+  <div class="screen" id="screen2">
+    <div class="sky-bg"></div>
+    <div class="clouds-layer">
+      <div class="cloud c1" style="top:30px;width:150px;height:36px;left:10%"></div>
+      <div class="cloud c2" style="top:60px;width:180px;height:42px;right:-20px"></div>
+      <div class="cloud c3" style="top:110px;width:120px;height:28px;left:40%"></div>
+    </div>
+    <div class="light-ray" style="left:50%"></div>
+    <div class="water-area">
+      <div class="water-line" style="top:0"></div>
+      <div class="water-line" style="top:35%"></div>
+      <div class="water-line" style="top:68%"></div>
+    </div>
+
+    <div class="status-bar"><span>9:41</span><span>&#x1f4f1;&#xfe0f;</span></div>
+
+    <div class="content">
+      <div class="page-header" style="padding-top:8px;padding-bottom:16px;">
+        <div class="app-title">
+          <div style="width:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-dark)" stroke-width="2.5" width="22" height="22"><path d="M15 18l-6-6 6-6"/></svg>
+          </div>
+        </div>
+        <span class="app-name" style="font-size:18px;">新增档案</span>
+        <div style="width:28px;"></div>
+      </div>
+
+      <!-- Avatar Upload -->
+      <div class="form-group">
+        <div class="form-label">头像照片</div>
+        <div class="avatar-upload">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="4" ry="4"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <p>点击上传头像</p>
+          <span class="hint">支持正方形剪裁</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-label"><span class="required">*</span> 昵称</div>
+        <input class="form-input" placeholder="给小鸟取个名字吧" value="">
+      </div>
+
+      <div class="form-group">
+        <div class="form-label"><span class="required">*</span> 性别</div>
+        <div class="radio-group">
+          <div class="radio-opt selected">&#x2642; 公</div>
+          <div class="radio-opt">&#x2640; 母</div>
+          <div class="radio-opt">未知</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-label"><span class="required">*</span> 品种</div>
+        <input class="form-input" placeholder="选择或输入品种标签" value="" style="cursor:pointer;">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0">
+          <div class="form-label">基因型</div>
+          <input class="form-input" placeholder="选填" value="">
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <div class="form-label">脚环号</div>
+          <input class="form-input" placeholder="选填" value="">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-label"><span class="required">*</span> 出生日期</div>
+        <div class="date-options">
+          <div class="date-opt selected">年月日</div>
+          <div class="date-opt">仅年月</div>
+          <div class="date-opt">仅年份</div>
+          <div class="date-opt">未知</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0">
+          <div class="form-label">来源</div>
+          <input class="form-input" placeholder="自繁/购入/赠与" value="">
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <div class="form-label">状态</div>
+          <div class="radio-group">
+            <div class="radio-opt selected" style="padding:7px 12px;font-size:13px;">在养</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-label">备注</div>
+        <input class="form-input" placeholder="选填，最多50字" value="">
+      </div>
+
+      <div class="form-group">
+        <div class="form-label">鸟爸</div>
+        <input class="form-input" placeholder="选择已有公鸟或填写描述" value="" style="cursor:pointer;">
+      </div>
+
+      <div class="form-group">
+        <div class="form-label">鸟妈</div>
+        <input class="form-input" placeholder="选择已有母鸟或填写描述" value="" style="cursor:pointer;">
+      </div>
+
+      <div style="height: 100px;"></div>
+    </div>
+
+    <div class="save-bar">
+      <button class="save-btn">保存档案</button>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-pill">
+        <div class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>首页</span>
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>
+          <span>繁殖</span>
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+          <span>知识库</span>
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          <span>设置</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 4: BREEDING LIST ============ -->
+<div class="phone-frame">
+  <div class="screen" id="screen3">
+    <div class="sky-bg"></div>
+    <div class="clouds-layer">
+      <div class="cloud c1" style="top:24px;width:175px;height:40px;left:-10px"></div>
+      <div class="cloud c2" style="top:48px;width:155px;height:38px;right:-30px;opacity:0.5"></div>
+      <div class="cloud c4" style="top:72px;width:140px;height:34px;left:55%"></div>
+    </div>
+    <div class="light-ray" style="left:20%;opacity:0.4"></div>
+    <div class="light-ray" style="left:70%;opacity:0.2"></div>
+    <div class="water-area">
+      <div class="water-line" style="top:0"></div>
+      <div class="water-line" style="top:28%"></div>
+      <div class="water-line" style="top:58%"></div>
+      <div class="water-line" style="top:85%;opacity:0.4"></div>
+    </div>
+
+    <div class="status-bar"><span>9:41</span><span>&#x1f4f1;&#xfe0f;</span></div>
+
+    <div class="content">
+      <div class="page-header">
+        <div class="app-title">
+          <div class="app-logo" style="background:linear-gradient(135deg,#70BB9B,#4DB6AC)">&#x1f423;</div>
+          <span class="app-name">繁殖追踪</span>
+        </div>
+        <div class="header-action">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+      </div>
+
+      <!-- Pair Card 1 -->
+      <div class="card pair-card">
+        <div class="pair-header">
+          <div class="pair-avatar-sm" style="background:linear-gradient(135deg,#64B5F6,#42A5F5)">蓝</div>
+          <div class="pair-heart">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </div>
+          <div class="pair-avatar-sm" style="background:linear-gradient(135deg,#F48FB1,#EC407A)">白</div>
+          <div class="pair-names">
+            <div class="pair-names-text">蓝天 &#x2764; 白云</div>
+          </div>
+        </div>
+        <div class="pair-stats">
+          <div class="stat-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            总计 3 窝
+          </div>
+          <div class="stat-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+            出壳 11 只
+          </div>
+        </div>
+        <div class="pair-events">
+          <div class="event-item">
+            <div class="event-status-dot event-status-active"></div>
+            <div class="event-info">
+              <div class="event-date-range">2026-01-05 ~ 进行中</div>
+              <div class="event-stages-count">已记录 6 个阶段</div>
+            </div>
+            <span class="bird-arrow">&#x203a;</span>
+          </div>
+          <div class="event-item">
+            <div class="event-status-dot event-status-completed"></div>
+            <div class="event-info">
+              <div class="event-date-range">2025-06-10 ~ 2025-08-20</div>
+              <div class="event-stages-count">已完成 &middot; 出壳 4 只</div>
+            </div>
+            <span class="bird-arrow">&#x203a;</span>
+          </div>
+          <div class="event-item">
+            <div class="event-status-dot event-status-completed"></div>
+            <div class="event-info">
+              <div class="event-date-range">2025-02-15 ~ 2025-04-30</div>
+              <div class="event-stages-count">已完成 &middot; 出壳 5 只</div>
+            </div>
+            <span class="bird-arrow">&#x203a;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pair Card 2 -->
+      <div class="card pair-card">
+        <div class="pair-header">
+          <div class="pair-avatar-sm" style="background:linear-gradient(135deg,#FFB74D,#FF9800)">橙</div>
+          <div class="pair-heart" style="color:#F48FB1">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </div>
+          <div class="pair-avatar-sm" style="background:linear-gradient(135deg,#A5D6A7,#66BB6A)">云</div>
+          <div class="pair-names">
+            <div class="pair-names-text">橙子 &#x2764; 云朵</div>
+          </div>
+        </div>
+        <div class="pair-stats">
+          <div class="stat-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            总计 1 窝
+          </div>
+          <div class="stat-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+            出壳 3 只
+          </div>
+        </div>
+        <div class="pair-events">
+          <div class="event-item">
+            <div class="event-status-dot event-status-failed"></div>
+            <div class="event-info">
+              <div class="event-date-range">2026-04-01 ~ 2026-04-15</div>
+              <div class="event-stages-count">失败 &middot; 蛋未受精</div>
+            </div>
+            <span class="bird-arrow">&#x203a;</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="height: 20px;"></div>
+    </div>
+
+    <button class="fab" style="background:linear-gradient(135deg,#70BB9B,#4DB6AC)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+
+    <div class="bottom-nav">
+      <div class="nav-pill">
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>首页</span>
+        </div>
+        <div class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>
+          <span>繁殖</span>
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+          <span>知识库</span>
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          <span>设置</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchPage(idx) {
+  document.querySelectorAll('.screen').forEach((s,i) => s.classList.toggle('active', i===idx));
+  document.querySelectorAll('.page-nav button').forEach((b,i) => b.classList.toggle('active', i===idx));
+}
+</script>
+
+</body>
+</html>
