@@ -6,7 +6,7 @@
 /* ---------- 通用页面顶部标题（硬约束：所有子页面标题行高度一致） ---------- */
 .page-title {
   position: absolute; top: 0; left: 0; right: 0; z-index: var(--z-nav);
-  padding: 50px 16px 12px;
+  padding: 30px 16px 12px; /* 问题 6：顶部留白从 50px 减至 30px，标题上移 */
   min-height: 90px;
   display: flex; align-items: center; gap: 10px;
 }
@@ -34,7 +34,7 @@
 .home-header {
   position: absolute; top: 0; left: 0; right: 0; z-index: var(--z-nav);
   display: flex; align-items: center; justify-content: space-between;
-  padding: 54px 16px 10px;
+  padding: 34px 16px 10px; /* 问题 6：与.page-title 对齐，顶部留白 30px */
 }
 .home-header .header-left { display: flex; align-items: center; gap: 10px; }
 .home-header .header-logo {

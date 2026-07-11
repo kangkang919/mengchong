@@ -62,6 +62,7 @@ input, textarea, select { font-family: inherit; }
   position: absolute; left: 0; right: 0; bottom: 0; z-index: var(--z-tabbar);
   display: flex; justify-content: center;
   padding-bottom: env(safe-area-inset-bottom, 0);
+  margin-bottom: 10px; /* 问题 5：下移 10px 避免与 FAB 压盖 */
   pointer-events: none;
 }
 .nav-pill {
