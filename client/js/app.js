@@ -175,7 +175,7 @@ import './components/report.js';
     sp.classList.add('is-hidden');
     sp.addEventListener('transitionend', () => sp.remove(), { once: true });
     // 兜底：若 transitionend 未触发也强制移除
-    setTimeout(() => { if (sp.parentNode) sp.remove(); }, 1200);
+    setTimeout(() => { if (sp.parentNode) sp.remove(); }, 2400);
   }
   window.dismissSplash = dismissSplash;
 
@@ -189,8 +189,8 @@ import './components/report.js';
   // 全局错误兜底：模块顶层抛错会冒泡到 window.error，此时仍尝试清理 splash
   window.addEventListener('error', forceRemoveSplash);
   window.addEventListener('unhandledrejection', forceRemoveSplash);
-  // 硬兜底：无论发生什么，1.2s 后强制移除 splash（与 dismissSplash 的兜底时间一致）
-  setTimeout(forceRemoveSplash, 1200);
+  // 硬兜底：无论发生什么，2.4s 后强制移除 splash（与 dismissSplash 的兜底时间一致）
+  setTimeout(forceRemoveSplash, 2400);
 
   // 注意：app.js 以 <script type="module"> 方式加载（deferred），
   // 模块代码执行时 DOMContentLoaded 早已触发，若再监听该事件将永远不会被调用，
@@ -203,6 +203,6 @@ import './components/report.js';
     // 启动序列异常不应影响 splash 淡出（已由上面的全局兜底处理）
     console.error('启动序列异常', err);
   }
-  // 首屏 DOM 就绪即淡出开机页（不等待业务数据）
-  requestAnimationFrame(() => dismissSplash());
+  // 首屏 DOM 就绪后延迟淡出开机页（停留 2 秒，动画 0.8 秒）
+  setTimeout(() => dismissSplash(), 2000);
 

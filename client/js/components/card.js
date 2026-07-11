@@ -10,8 +10,9 @@ const Card = (() => {
     if (avatarPhotoId) {
       return `<img class="${cls}" src="/api/photos/${avatarPhotoId}/thumb" alt=""/>`;
     }
-    // 无头像时使用默认鹦鹉形象（用户未上传时的占位图）
-    return `<img class="${cls}" src="assets/img/default-avatar.png" alt="" style="object-fit:contain;padding:4px"/>`;
+    // 无头像时使用性别默认形象（用户未上传时的占位图）
+    const defaultImg = bird.sex === 'male' ? 'assets/img/default-avatar-male.png' : 'assets/img/default-avatar-female.png';
+    return `<img class="${cls}" src="${defaultImg}" alt="" style="object-fit:contain;padding:4px"/>`;
   }
 
   /** 鸟只卡片 */
@@ -20,7 +21,7 @@ const Card = (() => {
     card.className = 'ccard bird-card';
     const initial = (bird.name || '?').charAt(0);
     const sexClass = bird.sex === 'male' ? 't-male' : bird.sex === 'female' ? 't-female' : 't-unknown';
-    const sexSymbol = bird.sex === 'male' ? '♂' : bird.sex === 'female' ? '♀' : '';
+    const sexSymbol = bird.sex === 'male' ? '公' : bird.sex === 'female' ? '母' : '';
     const statusClass = bird.status === 'keeping' ? 't-keeping' : bird.status === 'transferred' ? 't-transferred' : 't-deceased';
     const breed = bird.breedTag ? bird.breedTag.name : '';
     card.innerHTML = `

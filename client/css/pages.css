@@ -164,7 +164,31 @@
   background: rgba(255,255,255,0.56); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-radius: 14px; padding: 18px 16px; text-align: center;
   font-size: 13.5px; color: var(--text-light); border: 1px solid rgba(255,255,255,0.7);
-  margin-bottom: 12px;
+  box-shadow: 0 4px 16px rgba(20,60,100,0.08);
+}
+
+/* 统一空白页文案规范（问题 1） */
+.empty-state {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  width: 100%;
+  padding: 0 24px;
+}
+.empty-state-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-dark);
+  text-shadow: var(--text-halo);
+  margin-bottom: 8px;
+}
+.empty-state-desc {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-light);
+  text-shadow: var(--text-halo);
 }
 
 /* ---------- 表单页 ---------- */

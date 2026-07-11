@@ -189,7 +189,7 @@ const BreedingDetailPage = (() => {
         info.className = 'empty-glass';
         info.style.cssText = 'margin-top:10px;text-align:left';
         info.innerHTML = `<div style="font-size:13px;font-weight:600;color:var(--text-dark);margin-bottom:4px">已建档 ${created.length} 只幼鸟：</div>` +
-          created.map((c) => `<div style="font-size:12.5px;color:var(--text-mid);padding:2px 0">${c.name} · ${c.sex === 'male' ? '♂ 公' : c.sex === 'female' ? '♀ 母' : '未知'}</div>`).join('');
+          created.map((c) => `<div style="font-size:12.5px;color:var(--text-mid);padding:2px 0">${c.name} · ${c.sex === 'male' ? '公' : c.sex === 'female' ? '母' : '未知'}</div>`).join('');
         stageEl.querySelector('.tl-card').appendChild(info);
         window.toast(`已建档 ${created.length} 只幼鸟`);
       } catch (e) { window.toast(e.message || '建档失败'); }

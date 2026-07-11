@@ -86,7 +86,7 @@ const HomePage = (() => {
         const data = await window.API.get('/birds', { status: currentStatus, breedTagId, search });
         const newList = page.querySelector('#birdList');
         if (!data || data.length === 0) {
-          newList.innerHTML = '<div style="text-align:center;padding:60px 0;color:var(--text-light);text-shadow:var(--text-halo)">这里还没有鸟<br/><span style="font-size:13px">点击右下角 + 添加第一只鹦鹉</span></div>';
+          newList.innerHTML = '<div class="empty-state"><div class="empty-state-title">这里还没有鸟</div><div class="empty-state-desc">点击右下角 + 添加第一只鹦鹉</div></div>';
         } else {
           newList.innerHTML = '';
           data.forEach((b, i) => {

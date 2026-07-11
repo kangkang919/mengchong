@@ -22,8 +22,10 @@ const BreedingPage = (() => {
       root.appendChild(page);
       const list = page.querySelector('#pairList');
       if (!pairs || !pairs.length) {
-        const e = StateView.render('empty', { title: '还没有配对记录', desc: '点击右下角 + 创建第一对繁殖' });
-        e.style.position = 'absolute'; Object.assign(e.style, { top: '120px', left: 0, right: 0, bottom: '100px' });
+        const e = document.createElement('div');
+        e.className = 'empty-state';
+        e.innerHTML = '<div class="empty-state-title">还没有配对记录</div><div class="empty-state-desc">点击右下角 + 创建第一对繁殖</div>';
+        e.style.position = 'absolute'; Object.assign(e.style, { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' });
         list.appendChild(e);
       } else {
         pairs.forEach((p, i) => {

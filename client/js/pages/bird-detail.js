@@ -55,7 +55,7 @@ const BirdDetailPage = (() => {
     const initial = (bird.name || '?').charAt(0);
     const avatarHtml = bird.avatarPhotoId
       ? `<img class="hero-avatar" src="/api/photos/${bird.avatarPhotoId}/thumb" alt=""/>`
-      : `<img class="hero-avatar" src="assets/img/default-avatar.png" alt="" style="object-fit:contain;padding:8px"/>`;
+      : `<img class="hero-avatar" src="${bird.sex === 'male' ? 'assets/img/default-avatar-male.png' : 'assets/img/default-avatar-female.png'}" alt="" style="object-fit:contain;padding:8px"/>`;
 
     page.innerHTML = `
       <div class="page-title">
@@ -78,7 +78,7 @@ const BirdDetailPage = (() => {
           <div class="detail-name">${window.Card.esc(bird.name)}</div>
           <div class="detail-tags">
             ${bird.breedTag ? `<span class="tag t-breed">${window.Card.esc(bird.breedTag.name)}</span>` : ''}
-            ${bird.sex === 'male' ? '<span class="tag t-male">♂ 公</span>' : bird.sex === 'female' ? '<span class="tag t-female">♀ 母</span>' : '<span class="tag t-unknown">未知</span>'}
+            ${bird.sex === 'male' ? '<span class="tag t-male">公</span>' : bird.sex === 'female' ? '<span class="tag t-female">母</span>' : '<span class="tag t-unknown">未知</span>'}
             ${bird.status === 'keeping' ? '<span class="tag t-keeping">在养</span>' : bird.status === 'transferred' ? '<span class="tag t-transferred">已转</span>' : '<span class="tag t-deceased">安息</span>'}
           </div>
           <div class="detail-age">🕐 ${ageText(bird)}</div>
@@ -138,7 +138,7 @@ const BirdDetailPage = (() => {
     const isFather = role === 'father';
     const label = isFather ? '鸟爸' : '鸟妈';
     const avatarBg = isFather ? 'male-bg' : 'female-bg';
-    const symbol = isFather ? '♂' : '♀';
+    const symbol = isFather ? '公' : '母';
     if (type === 'bird' && birdRef) {
       return `<div class="parent-card" data-jump="${birdRef.id}">
         <div class="pavatar ${avatarBg}">${symbol}</div>
