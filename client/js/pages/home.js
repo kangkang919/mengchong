@@ -101,7 +101,9 @@ const HomePage = (() => {
         if (err.offline) {
           newList.innerHTML = '<div style="text-align:center;padding:60px 0;color:var(--text-light)">无网络连接<br/><span style="font-size:13px">请连接网络后重试</span></div>';
         } else {
-          newList.innerHTML = '<div style="text-align:center;padding:60px 0;color:var(--text-light)">加载失败<br/><button class="btn-primary" style="margin-top:12px" onclick="load()">重试</button></div>';
+          newList.innerHTML = '<div style="text-align:center;padding:60px 0;color:var(--text-light)">加载失败<br/><button class="btn-primary" id="retryBtn" style="margin-top:12px">重试</button></div>';
+          const retryBtn = newList.querySelector('#retryBtn');
+          if (retryBtn) retryBtn.addEventListener('click', load);
         }
       }
     }

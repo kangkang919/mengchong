@@ -44,7 +44,7 @@ const BreedingPage = (() => {
       const e = err.offline
         ? StateView.render('offline')
         : StateView.render('error', { onRetry: () => render(root, params, query) });
-      e.style.position = 'absolute'; Object.assign(e.style, { top: '120px', left: 0, right: 0, bottom: '100px' });
+      e.style.position = 'absolute'; Object.assign(e.style, { top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '100%' });
       page.querySelector('#pairList').appendChild(e);
     }
   }
