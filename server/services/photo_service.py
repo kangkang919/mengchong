@@ -16,7 +16,7 @@ from server.services._db import db_connection, fetch_one, now_iso
 
 
 def _ext_from_filename(filename: str) -> str:
-    return PurePath(filename or "x.jpg").suffix.lstrip(".").lower() or "jpg"
+    return "webp"  # 统一使用 WebP 格式
 
 
 def upload_files(files: list) -> list[dict]:
@@ -30,11 +30,10 @@ def upload_files(files: list) -> list[dict]:
                 raw = f.read()
                 if not raw:
                     continue
-                fmt = "JPEG" if ext in ("jpg", "jpeg", "webp", "bmp", "gif") else "PNG"
-                # 1) 压缩原图
-                compressed = compress_image(raw, fmt=fmt)
-                # 2) 缩略图
-                thumb = make_thumbnail(raw, fmt=fmt)
+                # 1) 压缩原图（WebP，最大 1080px，质量 85%）
+                compressed = compress_image(raw)
+                # 2) 缩略图（WebP，400x400，质量 75%）
+                thumb = make_thumbnail(raw)
                 # 3) 写存储
                 orig_key = gen_key("orig", ext)
                 thumb_key = gen_key("thumb", ext)
@@ -67,16 +66,18 @@ def upload_avatar(file, crop_box: dict | None) -> dict:
     """上传并裁切头像（cropped_key 存正方形头像）。"""
     ext = _ext_from_filename(file.filename)
     raw = file.read()
-    fmt = "JPEG" if ext in ("jpg", "jpeg", "webp", "bmp", "gif") else "PNG"
-    compressed = compress_image(raw, fmt=fmt)
-    thumb = make_thumbnail(raw, fmt=fmt)
+    # 压缩原图（WebP，最大 1080px，质量 85%）
+    compressed = compress_image(raw)
+    # 缩略图（WebP，400x400，质量 75%）
+    thumb = make_thumbnail(raw)
     orig_key = gen_key("orig", ext)
     thumb_key = gen_key("thumb", ext)
     put_object(orig_key, compressed)
     put_object(thumb_key, thumb)
     cropped_key = None
     if crop_box:
-        cropped = crop_square(raw, crop_box, size=400, fmt=fmt)
+        # 头像裁切（WebP，400x400，质量 80%）
+        cropped = crop_square(raw, crop_box, size=400)
         cropped_key = gen_key("avatar", ext)
         put_object(cropped_key, cropped)
     with db_connection() as conn:
