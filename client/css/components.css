@@ -152,6 +152,22 @@ textarea.finput { min-height: 80px; resize: vertical; line-height: 1.5; }
 .empty-illu { color: var(--text-light); margin-bottom: 14px; opacity: .8; }
 .state-retry { margin-top: 16px; }
 
+/* ---------- 骨架屏 ---------- */
+.skeleton {
+  background: linear-gradient(90deg, rgba(255,255,255,0.4) 25%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0.4) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s ease-in-out infinite;
+  border-radius: 8px;
+}
+@keyframes skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skeleton-card {
+  height: 80px; margin-bottom: 12px; border-radius: 12px;
+  background: rgba(255,255,255,0.5); backdrop-filter: blur(10px);
+}
+
 /* ---------- 弹窗 / 遮罩 ---------- */
 .modal-mask {
   position: fixed; inset: 0; z-index: var(--z-mask);

@@ -15,6 +15,12 @@ const StateView = (() => {
       wrap.innerHTML = `
         <div class="spinner"></div>
         <div class="state-text">${opts.title || '加载中…'}</div>`;
+    } else if (type === 'skeleton') {
+      // 骨架屏：用于列表加载
+      wrap.innerHTML = `
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>`;
     } else if (type === 'empty') {
       wrap.innerHTML = `
         <div class="empty-illu">
@@ -25,7 +31,11 @@ const StateView = (() => {
           </svg>
         </div>
         <div class="state-title">${opts.title || '暂无内容'}</div>
-        <div class="state-text">${opts.desc || '点击下方按钮开始记录吧'}</div>`;
+        <div class="state-text">${opts.desc || '点击下方按钮开始记录吧'}</div>
+        ${opts.actionBtn ? `<button class="btn-primary state-action" style="margin-top:16px">${opts.actionBtn.text}</button>` : ''}`;
+      if (opts.actionBtn && opts.actionBtn.onClick) {
+        wrap.querySelector('.state-action').addEventListener('click', opts.actionBtn.onClick);
+      }
     } else if (type === 'error') {
       wrap.innerHTML = `
         <div class="empty-illu" style="color:var(--status-deceased)">
