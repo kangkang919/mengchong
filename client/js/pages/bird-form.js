@@ -123,14 +123,19 @@ const BirdFormPage = (() => {
     nameInput.addEventListener('blur', () => {
       if (!nameInput.value.trim()) {
         nameInput.style.borderColor = '#FF7043';
+        nameInput.style.boxShadow = '0 0 0 2px rgba(255,112,67,0.2)';
         nameInput.title = '昵称不能为空';
       } else {
         nameInput.style.borderColor = '';
+        nameInput.style.boxShadow = '';
         nameInput.title = '';
       }
     });
     nameInput.addEventListener('input', () => {
-      if (nameInput.value.trim()) nameInput.style.borderColor = '';
+      if (nameInput.value.trim()) {
+        nameInput.style.borderColor = '';
+        nameInput.style.boxShadow = '';
+      }
     });
 
     // 头像
