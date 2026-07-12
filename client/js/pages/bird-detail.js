@@ -121,6 +121,34 @@ const BirdDetailPage = (() => {
       catch (e) { window.toast(e.message || '删除失败'); }
     });
 
+    // 时间线编辑/删除
+    page.querySelectorAll('.timeline-item').forEach((item) => {
+      const stageId = item.dataset.stageId;
+      if (!stageId) return;
+      const editBtn = item.querySelector('.tl-edit-btn');
+      const delBtn = item.querySelector('.tl-del-btn');
+      if (editBtn) {
+        editBtn.addEventListener('click', async () => {
+          // TODO: 打开编辑弹窗
+          window.toast('编辑功能开发中');
+        });
+      }
+      if (delBtn) {
+        delBtn.addEventListener('click', async () => {
+          const ok = await window.Modal.confirm({ title: '删除阶段', message: '确认删除该繁殖阶段记录？', confirmText: '删除' });
+          if (!ok) return;
+          try {
+            await window.API.del(`/stages/${stageId}`);
+            window.toast('已删除');
+            // 刷新页面
+            window.location.reload();
+          } catch (e) {
+            window.toast(e.message || '删除失败');
+          }
+        });
+      }
+    });
+
     setupGalleryViewer(page, bird.galleryPhotoIds);
   }
 
