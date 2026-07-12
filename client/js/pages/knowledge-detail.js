@@ -51,7 +51,10 @@ const KnowledgeDetailPage = (() => {
           ${kb.category ? `<div style="margin-top:8px"><span class="tag t-breed">${window.Card.esc(kb.category.name)}</span></div>` : ''}
         </div>
         <div class="form-group">
-          <div style="font-size:14.5px;line-height:1.8;color:var(--text-dark);white-space:pre-wrap">${window.Card.esc(kb.content)}</div>
+          <div class="kb-content-wrap" id="kbContent" style="font-size:14.5px;line-height:1.8;color:var(--text-dark);white-space:pre-wrap;max-height:200px;overflow:hidden;position:relative">
+            ${window.Card.esc(kb.content)}
+            ${kb.content && kb.content.length > 200 ? '<div class="kb-expand-btn" style="position:absolute;bottom:0;left:0;right:0;height:40px;background:linear-gradient(transparent,rgba(255,255,255,0.95));display:flex;align-items:flex-end;justify-content:center;cursor:pointer;font-size:13px;color:var(--water-deep);font-weight:600">展开全文 ▾</div>' : ''}
+          </div>
           ${(photoIds.length) ? `<div class="gallery-grid" style="margin-top:12px">${photoIds.map((id) => `<img src="/api/photos/${id}/thumb"/>`).join('')}</div>` : ''}
           ${kb.sourceUrl ? `<div style="margin-top:10px"><a href="${window.Card.esc(kb.sourceUrl)}" style="color:var(--water-deep);font-size:13px" target="_blank">来源链接 </a></div>` : ''}
         </div>
@@ -63,6 +66,21 @@ const KnowledgeDetailPage = (() => {
       try { await window.API.del(`/knowledge/${kbId}`); window.toast('已删除'); window.Router.go('/knowledge'); }
       catch (e) { window.toast(e.message || '删除失败'); }
     });
+
+    // 展开/收起正文
+    const expandBtn = page.querySelector('.kb-expand-btn');
+    if (expandBtn) {
+      const contentWrap = page.querySelector('#kbContent');
+      expandBtn.addEventListener('click', () => {
+        if (contentWrap.style.maxHeight === 'none') {
+          contentWrap.style.maxHeight = '200px';
+          expandBtn.innerHTML = '展开全文 ';
+        } else {
+          contentWrap.style.maxHeight = 'none';
+          expandBtn.innerHTML = '收起 ▴';
+        }
+      });
+    }
   }
 
   async function renderEdit(root) {
