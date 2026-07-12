@@ -39,13 +39,25 @@ const BreedingPage = (() => {
         });
       }
     } catch (err) {
+      console.error('[breeding] 捕获错误:', err);
+      console.error('[breeding] 错误消息:', err.message);
       root.innerHTML = '';
       root.appendChild(page);
-      const e = err.offline
-        ? StateView.render('offline')
-        : StateView.render('error', { onRetry: () => render(root, params, query) });
-      e.style.position = 'absolute'; Object.assign(e.style, { top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '100%' });
-      page.querySelector('#pairList').appendChild(e);
+      const pairList = page.querySelector('#pairList');
+      if (pairList) {
+        pairList.style.position = 'relative';
+        pairList.style.minHeight = '400px';
+        const e = err.offline
+          ? StateView.render('offline')
+          : StateView.render('error', { onRetry: () => render(root, params, query) });
+        e.style.position = 'absolute';
+        e.style.top = '50%';
+        e.style.left = '50%';
+        e.style.transform = 'translate(-50%, -50%)';
+        e.style.width = '100%';
+        e.style.textAlign = 'center';
+        pairList.appendChild(e);
+      }
     }
   }
   return { render };

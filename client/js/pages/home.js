@@ -80,11 +80,18 @@ const HomePage = (() => {
     }
 
     async function load() {
+      console.log('[home] load() 开始，status:', currentStatus);
       const content = page.querySelector('#homeContent');
       content.innerHTML = '<div class="list-section"><div id="birdList" class="bird-list" style="padding:20px 0;text-align:center;color:var(--text-light)">加载中…</div></div>';
       try {
+        console.log('[home] 调用 API...');
         const data = await window.API.get('/birds', { status: currentStatus, breedTagId, search });
+        console.log('[home] API 返回:', data);
         const newList = page.querySelector('#birdList');
+        if (!newList) {
+          console.error('[home] #birdList 未找到');
+          return;
+        }
         if (!data || data.length === 0) {
           newList.innerHTML = '<div class="empty-state"><div class="empty-state-title">这里还没有鸟</div><div class="empty-state-desc">点击右下角 + 添加第一只鹦鹉</div></div>';
         } else {
@@ -97,13 +104,19 @@ const HomePage = (() => {
           });
         }
       } catch (err) {
+        console.error('[home] 捕获错误:', err);
+        console.error('[home] 错误消息:', err.message);
+        console.error('[home] 错误代码:', err.code);
+        console.error('[home] 是否离线:', err.offline);
         const newList = page.querySelector('#birdList');
-        if (err.offline) {
-          newList.innerHTML = '<div style="text-align:center;padding:60px 0;color:var(--text-light)">无网络连接<br/><span style="font-size:13px">请连接网络后重试</span></div>';
-        } else {
-          newList.innerHTML = '<div style="text-align:center;padding:60px 0;color:var(--text-light)">加载失败<br/><button class="btn-primary" id="retryBtn" style="margin-top:12px">重试</button></div>';
-          const retryBtn = newList.querySelector('#retryBtn');
-          if (retryBtn) retryBtn.addEventListener('click', load);
+        if (newList) {
+          if (err.offline) {
+            newList.innerHTML = '<div style="text-align:center;padding:60px 0;color:var(--text-light)">无网络连接<br/><span style="font-size:13px">请连接网络后重试</span></div>';
+          } else {
+            newList.innerHTML = '<div style="text-align:center;padding:60px 0;color:var(--text-light)">加载失败 (代码:' + (err.code || '未知') + ')<br/><button class="btn-primary" id="retryBtn" style="margin-top:12px">重试</button></div>';
+            const retryBtn = newList.querySelector('#retryBtn');
+            if (retryBtn) retryBtn.addEventListener('click', load);
+          }
         }
       }
     }
