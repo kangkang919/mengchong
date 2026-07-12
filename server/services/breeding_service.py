@@ -21,10 +21,17 @@ def list_pairs() -> list[dict]:
             if key not in groups:
                 fb = fetch_one(conn, "SELECT id,name,sex,avatar_photo_id FROM bird WHERE id=?", (e["father_bird_id"],))
                 mb = fetch_one(conn, "SELECT id,name,sex,avatar_photo_id FROM bird WHERE id=?", (e["mother_bird_id"],))
+                # 转换字段名为 camelCase
+                if fb:
+                    fb = dict(fb)
+                    fb["avatarPhotoId"] = fb.pop("avatar_photo_id", None)
+                if mb:
+                    mb = dict(mb)
+                    mb["avatarPhotoId"] = mb.pop("avatar_photo_id", None)
                 groups[key] = {
                     "pairKey": key,
-                    "fatherBird": dict(fb) if fb else None,
-                    "motherBird": dict(mb) if mb else None,
+                    "fatherBird": fb,
+                    "motherBird": mb,
                     "eventCount": 0,
                     "totalHatch": 0,
                     "events": [],
@@ -221,8 +228,15 @@ def _event_view(conn, e: dict) -> dict:
     d["updatedAt"] = d.pop("updated_at")
     fb = fetch_one(conn, "SELECT id,name,sex,avatar_photo_id FROM bird WHERE id=?", (d["fatherBirdId"],))
     mb = fetch_one(conn, "SELECT id,name,sex,avatar_photo_id FROM bird WHERE id=?", (d["motherBirdId"],))
-    d["fatherBird"] = dict(fb) if fb else None
-    d["motherBird"] = dict(mb) if mb else None
+    # 转换字段名为 camelCase
+    if fb:
+        fb = dict(fb)
+        fb["avatarPhotoId"] = fb.pop("avatar_photo_id", None)
+    if mb:
+        mb = dict(mb)
+        mb["avatarPhotoId"] = mb.pop("avatar_photo_id", None)
+    d["fatherBird"] = fb
+    d["motherBird"] = mb
     return d
 
 
