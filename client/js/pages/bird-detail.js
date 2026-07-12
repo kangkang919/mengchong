@@ -55,7 +55,7 @@ const BirdDetailPage = (() => {
     const initial = (bird.name || '?').charAt(0);
     const avatarHtml = bird.avatarPhotoId
       ? `<img class="hero-avatar" src="/api/photos/${bird.avatarPhotoId}/thumb" alt=""/>`
-      : `<img class="hero-avatar" src="${bird.sex === 'male' ? 'assets/img/default-avatar-male.png' : 'assets/img/default-avatar-female.png'}" alt="" style="object-fit:contain;padding:8px"/>`;
+      : `<img class="hero-avatar" src="${bird.sex === 'male' ? 'assets/img/default-avatar-male.png' : 'assets/img/default-avatar-female.png'}" alt="" style="object-fit:contain;padding:8px;background:#fff;border:2px solid #3E8BD8;border-radius:50%"/>`;
 
     page.innerHTML = `
       <div class="page-title">

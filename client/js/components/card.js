@@ -10,9 +10,9 @@ const Card = (() => {
     if (avatarPhotoId) {
       return `<img class="${cls}" src="/api/photos/${avatarPhotoId}/thumb" alt=""/>`;
     }
-    // 无头像时使用性别默认形象（用户未上传时的占位图）
+    // 无头像时使用性别默认形象（白底细蓝边）
     const defaultImg = sex === 'male' ? 'assets/img/default-avatar-male.png' : 'assets/img/default-avatar-female.png';
-    return `<img class="${cls}" src="${defaultImg}" alt="" style="object-fit:contain;padding:4px"/>`;
+    return `<img class="${cls}" src="${defaultImg}" alt="" style="object-fit:contain;padding:4px;background:#fff;border:1.5px solid #3E8BD8;border-radius:50%"/>`;
   }
 
   /** 鸟只卡片 */
