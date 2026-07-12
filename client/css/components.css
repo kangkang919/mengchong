@@ -13,7 +13,11 @@
   border: 1px solid rgba(255,255,255,0.75);
   box-shadow: var(--card-shadow);
   overflow: hidden;
-  transition: transform .2s ease;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.ccard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(20,60,100,0.18), 0 2px 6px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.85);
 }
 .ccard:active { transform: scale(0.98); }
 
@@ -123,6 +127,11 @@
   box-shadow: 0 2px 10px rgba(20,60,100,0.10); text-shadow: var(--text-halo); margin-bottom: 8px;
 }
 .flabel::before { content: ''; width: 3px; height: 14px; border-radius: 2px; background: var(--grad-vbar); flex-shrink: 0; margin-right: 1px; }
+
+/* 表单字段统一间距 */
+.form-group > .field { margin-bottom: 16px; }
+.form-group > .field:last-child { margin-bottom: 0; }
+.finput { margin-top: 0; }
 
 /* 必填标记红色 */
 .req { color: #FF7043; font-weight: 700; }

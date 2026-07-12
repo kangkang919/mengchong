@@ -24,11 +24,7 @@ const StateView = (() => {
     } else if (type === 'empty') {
       wrap.innerHTML = `
         <div class="empty-illu">
-          <svg viewBox="0 0 64 64" width="84" height="84" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 40a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z" opacity=".5"/>
-            <path d="M44 46a6 6 0 1 1 0-12 6 6 0 0 1 0 12Z" opacity=".5"/>
-            <path d="M20 44l8-6M44 50l-8-6"/>
-          </svg>
+          <img src="assets/img/mascot.png" alt="" style="width:100px;height:100px;object-fit:contain;opacity:0.85"/>
         </div>
         <div class="state-title">${opts.title || '暂无内容'}</div>
         <div class="state-text">${opts.desc || '点击下方按钮开始记录吧'}</div>
