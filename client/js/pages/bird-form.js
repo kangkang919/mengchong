@@ -118,6 +118,21 @@ const BirdFormPage = (() => {
     bindCounter(page, '#f-name', '#c-name', 10);
     bindCounter(page, '#f-notes', '#c-notes', 50);
 
+    // 实时验证：失焦时立即显示错误
+    const nameInput = page.querySelector('#f-name');
+    nameInput.addEventListener('blur', () => {
+      if (!nameInput.value.trim()) {
+        nameInput.style.borderColor = '#FF7043';
+        nameInput.title = '昵称不能为空';
+      } else {
+        nameInput.style.borderColor = '';
+        nameInput.title = '';
+      }
+    });
+    nameInput.addEventListener('input', () => {
+      if (nameInput.value.trim()) nameInput.style.borderColor = '';
+    });
+
     // 头像
     page.querySelector('#avatarPick').addEventListener('click', () => page.querySelector('#avatarInput').click());
     page.querySelector('#avatarInput').addEventListener('change', async (e) => {
