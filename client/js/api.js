@@ -1,10 +1,10 @@
 /* ============================================================
  * api.js —— API 请求封装
- * basePath=/api，统一错误解析，超时 5s。业务数据不缓存（PRD §9.1）。
+ * basePath=/api，统一错误解析，超时 15s。业务数据不缓存（PRD §9.1）。
  * ============================================================ */
 export const API = (() => {
   const BASE = '/api';
-  const TIMEOUT = 5000;
+  const TIMEOUT = 15000;
 
   function _buildUrl(path, query) {
     let url = BASE + path;
