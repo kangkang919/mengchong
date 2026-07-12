@@ -24,7 +24,7 @@ const StateView = (() => {
     } else if (type === 'empty') {
       wrap.innerHTML = `
         <div class="empty-illu">
-          <img src="assets/img/mascot.png" alt="" style="width:100px;height:100px;object-fit:contain;opacity:0.85"/>
+          <img src="assets/img/mascot.webp" alt="" style="width:100px;height:100px;object-fit:contain;opacity:0.85"/>
         </div>
         <div class="state-title">${opts.title || '暂无内容'}</div>
         <div class="state-text">${opts.desc || '点击下方按钮开始记录吧'}</div>

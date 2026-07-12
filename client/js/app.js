@@ -67,7 +67,7 @@ import './components/report.js';
   function setBackground(bgFile) {
     const el = document.getElementById('bgPhoto');
     if (el) {
-      el.style.backgroundImage = `url('assets/img/${bgFile}.png')`;
+      el.style.backgroundImage = `url('assets/img/${bgFile}.webp')`;
     }
   }
   window.setBackground = setBackground;

@@ -50,7 +50,7 @@ const SHELL_ASSETS_BASE = [
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/maskable-512.png',
-  './assets/img/default-avatar.png'
+  './assets/img/default-avatar.webp'
 ];
 
 // 为每个静态资源追加当前版本查询串，确保缓存键与运行时请求一致

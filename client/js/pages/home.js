@@ -17,7 +17,7 @@ const HomePage = (() => {
       <div class="page-header home-header">
         <div class="header-left">
           <div class="header-logo">
-            <img src="assets/img/mascot.png" alt="" style="width:28px;height:28px;object-fit:contain"/>
+            <img src="assets/img/mascot.webp" alt="" style="width:28px;height:28px;object-fit:contain"/>
           </div>
           <span class="header-title pname">萌宠档案</span>
         </div>
@@ -46,7 +46,7 @@ const HomePage = (() => {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </a>
       <div class="mascot" aria-hidden="true">
-        <img src="assets/img/mascot.png" alt="萌宠吉祥物" />
+        <img src="assets/img/mascot.webp" alt="萌宠吉祥物" />
       </div>`;
     root.appendChild(page);
 
