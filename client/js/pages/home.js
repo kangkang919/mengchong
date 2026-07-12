@@ -93,7 +93,9 @@ const HomePage = (() => {
           return;
         }
         if (!data || data.length === 0) {
-          newList.innerHTML = '<div class="empty-state"><div class="empty-state-title">这里还没有鸟</div><div class="empty-state-desc">点击右下角 + 添加第一只鹦鹉</div></div>';
+          const emptyMsg = search ? '未找到相关内容' : '这里还没有鸟';
+          const emptyDesc = search ? '试试其他关键词' : '点击右下角 + 添加第一只鹦鹉';
+          newList.innerHTML = `<div class="empty-state"><div class="empty-state-title">${emptyMsg}</div><div class="empty-state-desc">${emptyDesc}</div></div>`;
         } else {
           newList.innerHTML = '';
           data.forEach((b, i) => {

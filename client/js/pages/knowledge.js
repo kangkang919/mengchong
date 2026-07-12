@@ -88,7 +88,9 @@ const KnowledgePage = (() => {
         root.appendChild(page);
         const list = page.querySelector('#kbList');
         if (!data || !data.length) {
-          list.innerHTML = '<div class="empty-state"><div class="empty-state-title">还没有收藏</div><div class="empty-state-desc">点击右下角 + 添加知识</div></div>';
+          const emptyMsg = search ? '未找到相关内容' : '还没有收藏';
+          const emptyDesc = search ? '试试其他关键词' : '点击右下角 + 添加知识';
+          list.innerHTML = `<div class="empty-state"><div class="empty-state-title">${emptyMsg}</div><div class="empty-state-desc">${emptyDesc}</div></div>`;
         } else {
           list.innerHTML = '';
           data.forEach((k, i) => {
