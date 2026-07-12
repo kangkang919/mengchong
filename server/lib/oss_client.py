@@ -36,6 +36,11 @@ class _LocalBackend:
         path.write_bytes(data)
         return f"{LOCAL_UPLOAD_ROUTE}/{key}"
 
+    def get(self, key: str) -> bytes:
+        """读取文件内容"""
+        path = UPLOAD_DIR / key
+        return path.read_bytes()
+
     def get_url(self, key: str, expires: int = 3600) -> str:
         # 本地文件始终可通过路由直接访问
         return f"{LOCAL_UPLOAD_ROUTE}/{key}"
@@ -62,6 +67,15 @@ class _OssBackend:
     def put(self, key: str, data: bytes) -> str:
         self.bucket.put_object(key, data)
         return f"oss://{OSS_BUCKET}/{key}"
+
+    def get(self, key: str) -> bytes:
+        """从 OSS 下载文件内容"""
+        if key.startswith("oss://"):
+            path = "/".join(key.split("/")[3:])
+        else:
+            path = key
+        result = self.bucket.get_object(path)
+        return result.read()
 
     def get_url(self, key: str, expires: int = 3600) -> str:
         # key 形如 oss://bucket/path → 取 path
@@ -119,6 +133,12 @@ def put_object(key: str, data: bytes) -> str:
     """上传并返回存储引用（OSS 时 oss://...，本地时 /static/uploads/...）。"""
     backend, _ = _get_backend()
     return backend.put(key, data)
+
+
+def get_object(key: str) -> bytes:
+    """下载文件内容（用于服务器代理图片）。"""
+    backend, _ = _get_backend()
+    return backend.get(key)
 
 
 def get_access_url(key: str, expires: int = 3600) -> str:

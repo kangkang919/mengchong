@@ -1,9 +1,10 @@
 """照片路由：上传 / 信息 / 原图 / 缩略图 / 删除。"""
 from __future__ import annotations
 
+import io
 from flask import Blueprint, Response, request, send_file
 
-from server.lib.oss_client import is_oss_ref
+from server.lib.oss_client import is_oss_ref, get_object
 from server.lib.response import error_response, not_found, success
 from server.services import photo_service
 
@@ -37,12 +38,15 @@ def photo_full(photo_id: str):
     p = photo_service.get_photo(photo_id)
     if not p:
         return not_found("照片不存在")
-    if is_oss_ref(p["oss_key"]):
-        url = photo_service.get_full_url(photo_id)
-        return Response(status=302, headers={"Location": url})
-    # 本地：直接读取文件并重定向到 /static/uploads 路由
-    url = photo_service.get_full_url(photo_id)
-    return Response(status=302, headers={"Location": url})
+    # 代理模式：从 OSS 下载并直接返回，避免 302 重定向被浏览器拦截
+    try:
+        data = get_object(p["oss_key"])
+        return Response(data, mimetype="image/jpeg", headers={
+            "Cache-Control": "public, max-age=86400",  # 缓存 1 天
+            "Content-Length": str(len(data))
+        })
+    except Exception as e:
+        return error_response(500, f"获取图片失败：{e}")
 
 
 @bp.route("/<photo_id>/thumb", methods=["GET"])
@@ -50,8 +54,15 @@ def photo_thumb(photo_id: str):
     p = photo_service.get_photo(photo_id)
     if not p:
         return not_found("照片不存在")
-    url = photo_service.get_thumb_url(photo_id)
-    return Response(status=302, headers={"Location": url})
+    # 代理模式：从 OSS 下载并直接返回，避免 302 重定向被浏览器拦截
+    try:
+        data = get_object(p["thumbnail_key"])
+        return Response(data, mimetype="image/jpeg", headers={
+            "Cache-Control": "public, max-age=86400",  # 缓存 1 天
+            "Content-Length": str(len(data))
+        })
+    except Exception as e:
+        return error_response(500, f"获取缩略图失败：{e}")
 
 
 @bp.route("/<photo_id>", methods=["DELETE"])
