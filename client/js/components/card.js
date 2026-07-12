@@ -6,12 +6,12 @@ const Card = (() => {
   const SEX_LABEL = { male: '公', female: '母', unknown: '未知' };
   const STATUS_LABEL = { keeping: '在养', transferred: '已转', deceased: '安息' };
 
-  function _avatarHtml(avatarPhotoId, initial, cls) {
+  function _avatarHtml(avatarPhotoId, initial, cls, sex) {
     if (avatarPhotoId) {
       return `<img class="${cls}" src="/api/photos/${avatarPhotoId}/thumb" alt=""/>`;
     }
     // 无头像时使用性别默认形象（用户未上传时的占位图）
-    const defaultImg = bird.sex === 'male' ? 'assets/img/default-avatar-male.png' : 'assets/img/default-avatar-female.png';
+    const defaultImg = sex === 'male' ? 'assets/img/default-avatar-male.png' : 'assets/img/default-avatar-female.png';
     return `<img class="${cls}" src="${defaultImg}" alt="" style="object-fit:contain;padding:4px"/>`;
   }
 
@@ -26,7 +26,7 @@ const Card = (() => {
     const breed = bird.breedTag ? bird.breedTag.name : '';
     card.innerHTML = `
       <div class="bird-body">
-        ${_avatarHtml(bird.avatarPhotoId, initial, 'bavatar')}
+        ${_avatarHtml(bird.avatarPhotoId, initial, 'bavatar', bird.sex)}
         <div class="bird-meta">
           <div class="bird-name-row">
             <span class="bird-name pname">${esc(bird.name)}</span>
@@ -70,9 +70,9 @@ const Card = (() => {
     card.innerHTML = `
       <div class="pair-body" style="cursor:pointer">
         <div class="pair-avatars">
-          ${_avatarHtml(f && f.avatarPhotoId, fInit, 'bavatar sm')}
+          ${_avatarHtml(f && f.avatarPhotoId, fInit, 'bavatar sm', f && f.sex)}
           <span class="pair-x">×</span>
-          ${_avatarHtml(m && m.avatarPhotoId, mInit, 'bavatar sm')}
+          ${_avatarHtml(m && m.avatarPhotoId, mInit, 'bavatar sm', m && m.sex)}
         </div>
         <div class="pair-meta">
           <div class="pair-names pname">${(f && f.name) || '未知'} × ${(m && m.name) || '未知'}</div>
