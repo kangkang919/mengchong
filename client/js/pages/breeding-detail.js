@@ -58,7 +58,7 @@ const BreedingDetailPage = (() => {
       </div>`;
 
     const tl = page.querySelector('#tl');
-    renderStages(tl, ev.stages, tagMap, eventId);
+    renderStages(tl, ev.stages, tagMap, eventId, ev);
 
     page.querySelector('#addStage').addEventListener('click', () => openStageForm(ev, tl));
 
@@ -71,7 +71,7 @@ const BreedingDetailPage = (() => {
     });
   }
 
-  function renderStages(tl, stages, tagMap, eventId) {
+  function renderStages(tl, stages, tagMap, eventId, ev) {
     tl.innerHTML = '';
     if (!stages || !stages.length) {
       tl.innerHTML = '<div style="font-size:13px;color:var(--text-light);padding:6px 0;text-shadow:var(--text-halo)">暂无阶段，点击添加</div>';
@@ -168,7 +168,7 @@ const BreedingDetailPage = (() => {
         const stageTags = await window.API.get('/tags', { category: 'breeding_stage' });
         const freshTagMap = {};
         (stageTags || []).forEach((t) => { freshTagMap[t.id] = t.name; });
-        renderStages(tl, fresh.stages, freshTagMap, eventId);
+        renderStages(tl, fresh.stages, freshTagMap, eventId, ev);
       } catch (e) { window.toast(e.message || '保存失败'); }
     });
   }

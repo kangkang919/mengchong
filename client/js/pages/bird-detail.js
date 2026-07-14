@@ -174,7 +174,8 @@ const BirdDetailPage = (() => {
       header.addEventListener('click', () => {
         const body = header.nextElementSibling;
         const arrow = header.querySelector('.breed-event-arrow');
-        if (body.style.maxHeight === '0px' || !body.style.maxHeight || body.style.maxHeight === '0') {
+        const mh = body.style.maxHeight;
+        if (!mh || mh === '0px' || mh === '0') {
           body.style.maxHeight = '2000px';
           arrow.style.transform = 'rotate(180deg)';
         } else {
@@ -236,12 +237,7 @@ const BirdDetailPage = (() => {
       groups[eid].push(s);
     });
     const groupEntries = Object.entries(groups);
-    // 如果只有一个事件，直接平铺不折叠
-    if (groupEntries.length === 1) {
-      const [, groupStages] = groupEntries[0];
-      return `<div class="timeline">${groupStages.map((s) => window.Card.stageItem(s, tagMap[s.tagId] || '阶段').outerHTML).join('')}</div>`;
-    }
-    // 多个事件，可折叠
+    // 始终使用可折叠结构
     return groupEntries.map(([eid, groupStages], idx) => {
       const ev = eventMap[eid] || {};
       const fatherName = (ev.fatherBird && ev.fatherBird.name) || '?';

@@ -140,7 +140,7 @@ def add_stage(event_id: str, payload: dict) -> dict:
 
 def update_stage(stage_id: str, payload: dict) -> dict:
     with db_connection() as conn:
-        s = fetch_one(conn, "SELECT id FROM breeding_stage WHERE id=?", (stage_id,))
+        s = fetch_one(conn, "SELECT * FROM breeding_stage WHERE id=?", (stage_id,))
         if not s:
             raise ValueError("阶段不存在")
         chick_ids = payload.get("chickIds")

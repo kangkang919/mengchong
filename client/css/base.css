@@ -209,7 +209,7 @@ input, textarea, select { font-family: inherit; }
 
 /* ============ 吉祥物浮动元素（A-2） ============ */
 .mascot {
-  position: absolute; right: 14px; bottom: 172px; z-index: var(--z-mascot);
+  position: absolute; right: 14px; bottom: 230px; z-index: var(--z-mascot);
   width: 84px; height: 84px; pointer-events: none;
   filter: drop-shadow(0 6px 14px rgba(20,60,100,0.18));
   animation: mascotFloat 3.6s ease-in-out infinite; /* 整体周期 >400ms，单次起伏柔和 */
