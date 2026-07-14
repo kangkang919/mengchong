@@ -1,0 +1,12 @@
+schema_version: 1
+module_path: server_api/birds_breeding
+title: 鸟只与繁殖管理 API
+scope:
+    - server/routes/birds.py
+    - server/services/bird_service.py
+    - server/routes/breeding.py
+    - server/services/breeding_service.py
+source_files: []
+depends_on: []
+related_to:
+    - path: client_pwa

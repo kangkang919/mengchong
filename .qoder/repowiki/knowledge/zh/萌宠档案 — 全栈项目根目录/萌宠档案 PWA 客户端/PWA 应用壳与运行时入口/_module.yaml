@@ -1,0 +1,15 @@
+schema_version: 1
+module_path: client_pwa/app_shell
+title: PWA 应用壳与运行时入口
+scope:
+    - client/js/app.js
+    - client/js/router.js
+    - client/js/store.js
+    - client/js/api.js
+    - client/js/version-proxy.js
+    - client/sw.js
+    - client/manifest.json
+    - client/index.html
+source_files: []
+depends_on: []
+related_to: []

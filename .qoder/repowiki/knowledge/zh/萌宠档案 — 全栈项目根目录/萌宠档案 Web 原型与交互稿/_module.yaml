@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: ui_mockups
+title: 萌宠档案 Web 原型与交互稿
+scope:
+    - web/
+source_files: []
+depends_on: []
+related_to: []

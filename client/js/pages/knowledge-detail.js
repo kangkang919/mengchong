@@ -6,8 +6,8 @@ const KnowledgeDetailPage = (() => {
   let photoIds = [];
 
   async function render(root, params, query, ctx) {
-    const isNew = ctx?.isNew || !params.id;
-    if (isNew) return renderEdit(root);
+    const isEdit = ctx?.isNew || (window.location.hash || '').endsWith('/edit');
+    if (isEdit) return renderEdit(root, params);
     return renderDetail(root, params);
   }
 
@@ -83,10 +83,10 @@ const KnowledgeDetailPage = (() => {
     }
   }
 
-  async function renderEdit(root) {
+  async function renderEdit(root, params) {
     StateView.show(root, 'loading');
     let kb = null;
-    const kbId = params_id();
+    const kbId = params && params.id ? params.id : null;
     if (kbId) {
       try { kb = await window.API.get(`/knowledge/${kbId}`); photoIds = (kb.photoIds || []).slice(); categoryTagId = kb.categoryTagId || null; }
       catch (e) { root.innerHTML = '<div class="content" style="padding-top:120px;color:var(--text-light)">加载失败</div>'; return; }
@@ -147,7 +147,7 @@ const KnowledgeDetailPage = (() => {
       } catch (e) { window.toast(e.message || '保存失败'); }
     });
 
-    function params_id() { return null; }
+    function params_id() { return params && params.id ? params.id : null; }
   }
 
   return { render };

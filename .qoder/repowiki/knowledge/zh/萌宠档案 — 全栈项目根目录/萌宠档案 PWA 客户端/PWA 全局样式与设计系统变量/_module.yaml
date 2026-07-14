@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: client_pwa/assets_and_styles
+title: PWA 全局样式与设计系统变量
+scope:
+    - client/css/base.css
+    - client/css/fonts.css
+    - client/css/variables.css
+source_files: []
+depends_on: []
+related_to: []

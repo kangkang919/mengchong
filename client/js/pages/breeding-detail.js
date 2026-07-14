@@ -58,7 +58,7 @@ const BreedingDetailPage = (() => {
       </div>`;
 
     const tl = page.querySelector('#tl');
-    renderStages(tl, ev.stages, tagMap);
+    renderStages(tl, ev.stages, tagMap, eventId);
 
     page.querySelector('#addStage').addEventListener('click', () => openStageForm(ev, tl));
 
@@ -71,7 +71,7 @@ const BreedingDetailPage = (() => {
     });
   }
 
-  function renderStages(tl, stages, tagMap) {
+  function renderStages(tl, stages, tagMap, eventId) {
     tl.innerHTML = '';
     if (!stages || !stages.length) {
       tl.innerHTML = '<div style="font-size:13px;color:var(--text-light);padding:6px 0;text-shadow:var(--text-halo)">暂无阶段，点击添加</div>';
@@ -80,6 +80,32 @@ const BreedingDetailPage = (() => {
     stages.forEach((s) => {
       const tagName = tagMap[s.tagId] || s.tagName || '阶段';
       const item = window.Card.stageItem(s, tagName);
+      // 编辑按钮
+      const editBtn = item.querySelector('.tl-edit-btn');
+      if (editBtn) {
+        editBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openStageFormEdit(ev, s, tagMap, tl);
+        });
+      }
+      // 删除按钮
+      const delBtn = item.querySelector('.tl-del-btn');
+      if (delBtn) {
+        delBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const ok = await window.Modal.confirm({ title: '删除阶段', message: '确认删除该繁殖阶段记录？', confirmText: '删除' });
+          if (!ok) return;
+          try {
+            await window.API.del(`/stages/${s.id}`);
+            window.toast('已删除');
+            const fresh = await window.API.get(`/breeding-events/${eventId}`);
+            const stageTags = await window.API.get('/tags', { category: 'breeding_stage' });
+            const freshTagMap = {};
+            (stageTags || []).forEach((t) => { freshTagMap[t.id] = t.name; });
+            renderStages(tl, fresh.stages, freshTagMap, eventId);
+          } catch (e) { window.toast(e.message || '删除失败'); }
+        });
+      }
       // 下蛋/破壳阶段增加幼鸟建档按钮
       if (tagName === '下蛋' || tagName === '破壳') {
         const btn = document.createElement('button');
@@ -142,7 +168,63 @@ const BreedingDetailPage = (() => {
         const stageTags = await window.API.get('/tags', { category: 'breeding_stage' });
         const freshTagMap = {};
         (stageTags || []).forEach((t) => { freshTagMap[t.id] = t.name; });
-        renderStages(tl, fresh.stages, freshTagMap);
+        renderStages(tl, fresh.stages, freshTagMap, eventId);
+      } catch (e) { window.toast(e.message || '保存失败'); }
+    });
+  }
+
+  async function openStageFormEdit(ev, stage, tagMap, tl) {
+    const tags = await window.API.get('/tags', { category: 'breeding_stage' });
+    const node = document.createElement('div');
+    node.style.cssText = 'display:flex;flex-direction:column;gap:12px;text-align:left';
+    node.innerHTML = `
+      <div class="modal-title" style="text-align:left">编辑阶段</div>
+      <div class="flabel" style="margin:0">阶段 <span class="req">*</span></div>
+      <select class="finput" id="st-tag"><option value="">— 选择阶段 —</option>${tags.map((t) => `<option value="${t.id}"${t.id === stage.tagId ? ' selected' : ''}>${window.Card.esc(t.name)}</option>`).join('')}</select>
+      <div class="flabel" style="margin:0">日期 <span class="req">*</span></div>
+      <input class="finput" id="st-date" type="date" max="${new Date().toISOString().slice(0, 10)}" value="${(stage.date || '').slice(0, 10)}"/>
+      <div class="flabel" style="margin:0">描述</div>
+      <textarea class="finput" id="st-content" maxlength="100" placeholder="≤100字">${stage.content || ''}</textarea>
+      <div id="st-extra"></div>`;
+    const sel = node.querySelector('#st-tag');
+    const curTag = tags.find((x) => x.id === stage.tagId);
+    const extra = node.querySelector('#st-extra');
+    if (curTag && curTag.name === '下蛋') extra.innerHTML = `<div class="flabel" style="margin:0">蛋数</div><input class="finput" id="st-egg" type="number" min="0" style="margin-top:4px" value="${stage.eggCount ?? ''}"/>`;
+    if (curTag && curTag.name === '破壳') extra.innerHTML = `<div class="flabel" style="margin:0">出壳数</div><input class="finput" id="st-hatch" type="number" min="0" style="margin-top:4px" value="${stage.hatchCount ?? ''}"/>`;
+    sel.addEventListener('change', () => {
+      const t = tags.find((x) => x.id === sel.value);
+      const ex = node.querySelector('#st-extra');
+      ex.innerHTML = '';
+      if (t && t.name === '下蛋') ex.innerHTML = '<div class="flabel" style="margin:0">蛋数</div><input class="finput" id="st-egg" type="number" min="0" style="margin-top:4px"/>';
+      if (t && t.name === '破壳') ex.innerHTML = '<div class="flabel" style="margin:0">出壳数</div><input class="finput" id="st-hatch" type="number" min="0" style="margin-top:4px"/>';
+    });
+    const modal = window.Modal.custom(node, { center: true });
+    const sheet = modal.el.querySelector('.modal-sheet');
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;gap:10px;margin-top:12px';
+    bar.innerHTML = `<button class="btn-secondary" style="flex:1">取消</button><button class="btn-primary" style="flex:1">保存</button>`;
+    sheet.appendChild(bar);
+    bar.querySelector('.btn-secondary').addEventListener('click', () => modal.close());
+    bar.querySelector('.btn-primary').addEventListener('click', async () => {
+      const tagId = sel.value;
+      const date = node.querySelector('#st-date').value;
+      if (!tagId || !date) { window.toast('请填写阶段与日期'); return; }
+      const t = tags.find((x) => x.id === tagId);
+      const payload = {
+        tagId, date,
+        content: node.querySelector('#st-content').value.trim() || null,
+        eggCount: t && t.name === '下蛋' ? numOrNull(node.querySelector('#st-egg')?.value) : null,
+        hatchCount: t && t.name === '破壳' ? numOrNull(node.querySelector('#st-hatch')?.value) : null,
+      };
+      try {
+        await window.API.put(`/stages/${stage.id}`, payload);
+        window.toast('已更新');
+        modal.close();
+        const fresh = await window.API.get(`/breeding-events/${ev.id}`);
+        const stageTags = await window.API.get('/tags', { category: 'breeding_stage' });
+        const freshTagMap = {};
+        (stageTags || []).forEach((tt) => { freshTagMap[tt.id] = tt.name; });
+        renderStages(tl, fresh.stages, freshTagMap, ev.id);
       } catch (e) { window.toast(e.message || '保存失败'); }
     });
   }

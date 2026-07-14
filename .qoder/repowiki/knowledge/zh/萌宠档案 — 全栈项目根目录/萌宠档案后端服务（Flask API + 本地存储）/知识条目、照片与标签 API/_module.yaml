@@ -1,0 +1,14 @@
+schema_version: 1
+module_path: server_api/knowledge_photos_tags
+title: 知识条目、照片与标签 API
+scope:
+    - server/routes/knowledge.py
+    - server/services/knowledge_service.py
+    - server/routes/photos.py
+    - server/services/photo_service.py
+    - server/routes/tags.py
+    - server/services/tag_service.py
+source_files: []
+depends_on: []
+related_to:
+    - path: client_pwa

@@ -99,7 +99,7 @@
   box-shadow: 0 4px 18px rgba(20,60,100,0.10);
 }
 .hero-avatar {
-  width: 96px; height: 96px; border-radius: 50%; border: 3.5px solid var(--cloud-white); object-fit: cover;
+  width: 96px; height: 96px; border-radius: 50%; border: 3.5px solid #3E8BD8; object-fit: cover;
   background: var(--grad-blue); display: flex; align-items: center; justify-content: center;
   color: var(--cloud-white); font-size: 34px; font-weight: 700; font-family: 'Noto Sans SC', serif;
   box-shadow: 0 8px 30px rgba(20,60,100,0.26);

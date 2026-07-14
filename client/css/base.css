@@ -123,7 +123,7 @@ input, textarea, select { font-family: inherit; }
 
 /* FAB */
 .fab {
-  position: absolute; right: 20px; bottom: 104px; z-index: var(--z-fab);
+  position: absolute; right: 20px; bottom: 160px; z-index: var(--z-fab);
   width: 56px; height: 56px; border-radius: 50%;
   background: var(--grad-orange); color: var(--cloud-white);
   box-shadow: var(--fab-shadow);

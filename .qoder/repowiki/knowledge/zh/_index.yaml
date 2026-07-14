@@ -1,0 +1,202 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: zh-CN
+branch: main
+nodes_managed: true
+exported_at: "2026-07-14T00:20:30Z"
+modules:
+    "":
+        dir_name: 萌宠档案 — 全栈项目根目录
+        title: 萌宠档案 — 全栈项目根目录
+        scope:
+            - .gitignore
+            - CLAUDE.md
+            - start.bat
+            - build_full.py
+            - build_v4.py
+            - compress_assets.py
+            - compress_history.py
+            - add_rounded_corners.py
+            - 01_bird_detail_loading.png
+            - 01_home.png
+            - 01_home_visual.png
+            - 02_bird_form.png
+            - 02_breeding.png
+            - 03_knowledge.png
+            - 03_tags_management.png
+            - 04_settings.png
+            - 05_home_hash.png
+            - PWA 图标.png
+            - actual_00_home.png
+            - actual_01_detail.png
+            - actual_02_detail_scrolled.png
+            - actual_03_form.png
+            - actual_04_form_scrolled.png
+            - actual_05_form_bottom.png
+            - mengchong.zip
+            - perf_01_cert_error.png
+            - perf_02_home_loaded.png
+            - perf_03_final.png
+            - qa_01_bird_detail_direct_load.png
+            - qa_01_bird_detail_loading_stuck.png
+            - qa_02_bird_detail_from_home.png
+            - qa_03_breeding_detail.png
+            - qa_04_knowledge_bug_empty_page.png
+            - qa_04_knowledge_page.png
+            - qa_04_knowledge_page_fixed.png
+            - qa_05_knowledge_detail.png
+            - qa_actual_frontend_home.png
+            - qa_final_01_home.png
+            - qa_final_02_bird_detail.png
+            - qa_final_03_bird_form.png
+            - qa_final_04_breeding.png
+            - qa_final_05_breeding_detail.png
+            - qa_final_06_knowledge.png
+            - qa_final_07_settings.png
+            - qa_final_08_tags.png
+            - qa_final_09_knowledge_bug.png
+            - qa_page_01_home.png
+            - qa_page_02_detail_top.png
+            - qa_page_03_detail_bottom.png
+            - qa_page_03_detail_full.png
+            - qa_page_03_detail_scrolled.png
+            - qa_page_04_form_top.png
+            - qa_page_05_form_bottom.png
+            - qa_page_05_form_save.png
+            - qa_page_05_form_save_btn.png
+            - qa_page_05_form_scrolled.png
+            - qa_ued_design_full.png
+            - qa_v4_knowledge_page.png
+            - qa_v6_01_home.png
+            - qa_v6_02_detail.png
+            - qa_v6_02_detail_scrolled.png
+            - qa_v6_03_form.png
+            - ued_00_top.png
+            - ued_01_fullpage.png
+            - ued_02_detail.png
+            - ued_03_detail_scrolled.png
+            - ued_04_detail_timeline.png
+            - ued_05_form.png
+            - ued_06_form_scrolled.png
+            - 公鸟默认头像.png
+            - 母鸟默认头像.png
+            - 萌宠的鹦鹉备选形象.png
+            - 萌宠的鹦鹉形象.png
+        source_files: []
+        children:
+            - client_pwa
+            - project_docs
+            - server_api
+            - ui_mockups
+        depends_on: []
+        related_to: []
+    client_pwa:
+        dir_name: 萌宠档案 PWA 客户端
+        title: 萌宠档案 PWA 客户端
+        scope:
+            - client/
+        source_files: []
+        children:
+            - client_pwa/app_shell
+            - client_pwa/assets_and_styles
+        depends_on: []
+        related_to:
+            - path: server_api/birds_breeding
+            - path: server_api/knowledge_photos_tags
+    client_pwa/app_shell:
+        dir_name: PWA 应用壳与运行时入口
+        title: PWA 应用壳与运行时入口
+        scope:
+            - client/js/app.js
+            - client/js/router.js
+            - client/js/store.js
+            - client/js/api.js
+            - client/js/version-proxy.js
+            - client/sw.js
+            - client/manifest.json
+            - client/index.html
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    client_pwa/assets_and_styles:
+        dir_name: PWA 全局样式与设计系统变量
+        title: PWA 全局样式与设计系统变量
+        scope:
+            - client/css/base.css
+            - client/css/fonts.css
+            - client/css/variables.css
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    project_docs:
+        dir_name: 项目文档与架构设计资料
+        title: 项目文档与架构设计资料
+        scope:
+            - doc/
+            - docs/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    server_api:
+        dir_name: 萌宠档案后端服务（Flask API + 本地存储）
+        title: 萌宠档案后端服务（Flask API + 本地存储）
+        scope:
+            - server/
+        source_files: []
+        children:
+            - server_api/app_entrypoint
+            - server_api/birds_breeding
+            - server_api/knowledge_photos_tags
+        depends_on: []
+        related_to: []
+    server_api/app_entrypoint:
+        dir_name: Flask 应用装配与 WSGI 入口
+        title: Flask 应用装配与 WSGI 入口
+        scope:
+            - server/app.py
+            - server/wsgi.py
+            - server/config.py
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    server_api/birds_breeding:
+        dir_name: 鸟只与繁殖管理 API
+        title: 鸟只与繁殖管理 API
+        scope:
+            - server/routes/birds.py
+            - server/services/bird_service.py
+            - server/routes/breeding.py
+            - server/services/breeding_service.py
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: client_pwa
+    server_api/knowledge_photos_tags:
+        dir_name: 知识条目、照片与标签 API
+        title: 知识条目、照片与标签 API
+        scope:
+            - server/routes/knowledge.py
+            - server/services/knowledge_service.py
+            - server/routes/photos.py
+            - server/services/photo_service.py
+            - server/routes/tags.py
+            - server/services/tag_service.py
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: client_pwa
+    ui_mockups:
+        dir_name: 萌宠档案 Web 原型与交互稿
+        title: 萌宠档案 Web 原型与交互稿
+        scope:
+            - web/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []

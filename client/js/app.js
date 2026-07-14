@@ -99,6 +99,7 @@ import './components/report.js';
     Router.add('/knowledge', (p, q) => loadPage('knowledge', TAB_BG.knowledge, pages.knowledge, p, q));
     Router.add('/knowledge/new', (p, q) => loadPage('knowledgeDetail', TAB_BG.knowledge, pages.knowledgeDetail, p, q, true));
     Router.add('/knowledge/:id', (p, q) => loadPage('knowledgeDetail', TAB_BG.knowledge, pages.knowledgeDetail, p, q));
+    Router.add('/knowledge/:id/edit', (p, q) => loadPage('knowledgeDetail', TAB_BG.knowledge, pages.knowledgeDetail, p, q));
     Router.add('/settings', (p, q) => loadPage('settings', TAB_BG.settings, pages.settings, p, q));
     Router.add('/settings/tags', (p, q) => loadPage('tags', TAB_BG.settings, pages.tags, p, q));
 

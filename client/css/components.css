@@ -36,10 +36,10 @@
 /* 头像 */
 .bavatar {
   width: 54px; height: 54px; border-radius: 50%;
-  border: 2.5px solid var(--cloud-white); object-fit: cover; flex-shrink: 0;
+  border: 2.5px solid #3E8BD8; object-fit: cover; flex-shrink: 0;
   background: var(--grad-blue);
   display: flex; align-items: center; justify-content: center;
-  color: var(--cloud-white); font-size: 20px; font-weight: 700; font-family: 'Noto Serif SC', serif;
+  color: var(--cloud-white); font-size: 20px; font-weight: 700; font-family: 'Noto Sans SC', serif;
 }
 .bavatar.sm { width: 42px; height: 42px; font-size: 16px; }
 .bavatar-empty { background: var(--grad-blue); }

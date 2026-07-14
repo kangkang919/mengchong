@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: client_pwa
+title: 萌宠档案 PWA 客户端
+scope:
+    - client/
+source_files: []
+depends_on: []
+related_to:
+    - path: server_api/birds_breeding
+    - path: server_api/knowledge_photos_tags

@@ -46,6 +46,20 @@ const BirdDetailPage = (() => {
     }
     const genoDisplay = Object.values(genoNameMap).join('、') || '—';
 
+    // 获取繁殖阶段标签映射 + 繁殖事件信息（用于分组折叠）
+    let stageTagMap = {};
+    let eventMap = {};
+    try {
+      const stageTags = await window.API.get('/tags', { category: 'breeding_stage' });
+      (stageTags || []).forEach((t) => { stageTagMap[t.id] = t.name; });
+    } catch (_) { /* 不影响页面 */ }
+    if (bird.stages && bird.stages.length) {
+      try {
+        const events = await window.API.get('/breeding-events', { birdId: birdId });
+        (events || []).forEach((ev) => { eventMap[ev.id] = ev; });
+      } catch (_) { /* 不影响页面 */ }
+    }
+
     // API 成功后再创建页面 DOM
     const page = document.createElement('div');
     page.className = 'fade-in';
@@ -106,7 +120,7 @@ const BirdDetailPage = (() => {
         ${galleryHtml(bird.galleryPhotoIds)}
 
         <div class="stitle">繁殖阶段</div>
-        ${bird.stages && bird.stages.length ? `<div class="timeline">${timelineHtml(bird.stages)}</div>` : timelineHtml(bird.stages)}
+        ${breedingTimelineHtml(bird.stages, stageTagMap, eventMap)}
 
         <div class="stitle">后代</div>
         ${offspringHtml(bird.offspring)}
@@ -128,25 +142,46 @@ const BirdDetailPage = (() => {
       const editBtn = item.querySelector('.tl-edit-btn');
       const delBtn = item.querySelector('.tl-del-btn');
       if (editBtn) {
-        editBtn.addEventListener('click', async () => {
-          // TODO: 打开编辑弹窗
-          window.toast('编辑功能开发中');
+        editBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          // 获取当前阶段的 tagId 和 breedingEventId
+          const s = bird.stages.find((st) => st.id === stageId);
+          if (!s) return;
+          const tags = await window.API.get('/tags', { category: 'breeding_stage' });
+          const tagMap = {};
+          (tags || []).forEach((t) => { tagMap[t.id] = t.name; });
+          openStageEditModal(s, tagMap, bird.id);
         });
       }
       if (delBtn) {
-        delBtn.addEventListener('click', async () => {
+        delBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
           const ok = await window.Modal.confirm({ title: '删除阶段', message: '确认删除该繁殖阶段记录？', confirmText: '删除' });
           if (!ok) return;
           try {
             await window.API.del(`/stages/${stageId}`);
             window.toast('已删除');
-            // 刷新页面
             window.location.reload();
           } catch (e) {
             window.toast(e.message || '删除失败');
           }
         });
       }
+    });
+
+    // 繁殖事件折叠/展开
+    page.querySelectorAll('.breed-event-header').forEach((header) => {
+      header.addEventListener('click', () => {
+        const body = header.nextElementSibling;
+        const arrow = header.querySelector('.breed-event-arrow');
+        if (body.style.maxHeight === '0px' || !body.style.maxHeight || body.style.maxHeight === '0') {
+          body.style.maxHeight = '2000px';
+          arrow.style.transform = 'rotate(180deg)';
+        } else {
+          body.style.maxHeight = '0';
+          arrow.style.transform = 'rotate(0deg)';
+        }
+      });
     });
 
     setupGalleryViewer(page, bird.galleryPhotoIds);
@@ -191,11 +226,40 @@ const BirdDetailPage = (() => {
     if (!ids || !ids.length) return '<div class="empty-glass">暂无照片信息</div>';
     return `<div class="gallery-grid">${ids.map((id, i) => `<img src="/api/photos/${id}/thumb" data-idx="${i}" alt=""/>`).join('')}</div>`;
   }
-  function timelineHtml(stages) {
+  function breedingTimelineHtml(stages, tagMap, eventMap) {
     if (!stages || !stages.length) return '<div class="empty-glass">暂无繁殖阶段记录</div>';
-    return stages.map((s) => window.Card.stageItem(s, s.tagName || stageName(s)).outerHTML).join('');
+    // 按繁殖事件分组
+    const groups = {};
+    stages.forEach((s) => {
+      const eid = s.breedingEventId;
+      if (!groups[eid]) groups[eid] = [];
+      groups[eid].push(s);
+    });
+    const groupEntries = Object.entries(groups);
+    // 如果只有一个事件，直接平铺不折叠
+    if (groupEntries.length === 1) {
+      const [, groupStages] = groupEntries[0];
+      return `<div class="timeline">${groupStages.map((s) => window.Card.stageItem(s, tagMap[s.tagId] || '阶段').outerHTML).join('')}</div>`;
+    }
+    // 多个事件，可折叠
+    return groupEntries.map(([eid, groupStages], idx) => {
+      const ev = eventMap[eid] || {};
+      const fatherName = (ev.fatherBird && ev.fatherBird.name) || '?';
+      const motherName = (ev.motherBird && ev.motherBird.name) || '?';
+      const startDate = (ev.startDate || '').slice(0, 10);
+      const isDefaultOpen = idx === 0;
+      return `
+        <div class="breed-event-group" style="margin-bottom:10px">
+          <div class="breed-event-header" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(255,255,255,0.62);backdrop-filter:blur(12px);border-radius:14px;border:1px solid rgba(255,255,255,0.7);cursor:pointer;user-select:none" data-event-id="${eid}">
+            <div style="font-size:13.5px;font-weight:600;color:var(--text-dark);text-shadow:var(--text-halo)">${window.Card.esc(fatherName)} × ${window.Card.esc(motherName)}<span style="font-size:11.5px;color:var(--text-light);margin-left:8px">${startDate}</span></div>
+            <svg class="breed-event-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-mid)" stroke-width="2" stroke-linecap="round" style="transition:transform .25s ease;transform:rotate(${isDefaultOpen ? '180' : '0'}deg)"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="breed-event-body" style="overflow:hidden;transition:max-height .35s ease;max-height:${isDefaultOpen ? '2000px' : '0'}">
+            <div class="timeline" style="margin-top:8px">${groupStages.map((s) => window.Card.stageItem(s, tagMap[s.tagId] || '阶段').outerHTML).join('')}</div>
+          </div>
+        </div>`;
+    }).join('');
   }
-  function stageName(s) { return ''; }
   function offspringHtml(list) {
     if (!list || !list.length) return '<div class="empty-glass">暂无后代信息</div>';
     return `<div style="display:flex;flex-direction:column;gap:2px;padding-bottom:14px">${list.map((o) => window.Card.birdCard(o, (b) => window.Router.go(`/bird/${b.id}`)).outerHTML).join('')}</div>`;
@@ -256,6 +320,59 @@ const BirdDetailPage = (() => {
       try { return JSON.parse(val); } catch (_) { return []; }
     }
     return [val];
+  }
+
+  async function openStageEditModal(stage, tagMap, birdId) {
+    const tags = await window.API.get('/tags', { category: 'breeding_stage' });
+    const node = document.createElement('div');
+    node.style.cssText = 'display:flex;flex-direction:column;gap:12px;text-align:left';
+    node.innerHTML = `
+      <div class="modal-title" style="text-align:left">编辑阶段</div>
+      <div class="flabel" style="margin:0">阶段 <span class="req">*</span></div>
+      <select class="finput" id="st-tag"><option value="">— 选择阶段 —</option>${tags.map((t) => `<option value="${t.id}"${t.id === stage.tagId ? ' selected' : ''}>${window.Card.esc(t.name)}</option>`).join('')}</select>
+      <div class="flabel" style="margin:0">日期 <span class="req">*</span></div>
+      <input class="finput" id="st-date" type="date" max="${new Date().toISOString().slice(0, 10)}" value="${(stage.date || '').slice(0, 10)}"/>
+      <div class="flabel" style="margin:0">描述</div>
+      <textarea class="finput" id="st-content" maxlength="100" placeholder="≤100字">${stage.content || ''}</textarea>
+      <div id="st-extra"></div>`;
+    const sel = node.querySelector('#st-tag');
+    const curTag = tags.find((x) => x.id === stage.tagId);
+    const extra = node.querySelector('#st-extra');
+    if (curTag && curTag.name === '下蛋') extra.innerHTML = `<div class="flabel" style="margin:0">蛋数</div><input class="finput" id="st-egg" type="number" min="0" style="margin-top:4px" value="${stage.eggCount ?? ''}"/>`;
+    if (curTag && curTag.name === '破壳') extra.innerHTML = `<div class="flabel" style="margin:0">出壳数</div><input class="finput" id="st-hatch" type="number" min="0" style="margin-top:4px" value="${stage.hatchCount ?? ''}"/>`;
+    sel.addEventListener('change', () => {
+      const t = tags.find((x) => x.id === sel.value);
+      const ex = node.querySelector('#st-extra');
+      ex.innerHTML = '';
+      if (t && t.name === '下蛋') ex.innerHTML = '<div class="flabel" style="margin:0">蛋数</div><input class="finput" id="st-egg" type="number" min="0" style="margin-top:4px"/>';
+      if (t && t.name === '破壳') ex.innerHTML = '<div class="flabel" style="margin:0">出壳数</div><input class="finput" id="st-hatch" type="number" min="0" style="margin-top:4px"/>';
+    });
+    const modal = window.Modal.custom(node, { center: true });
+    const sheet = modal.el.querySelector('.modal-sheet');
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;gap:10px;margin-top:12px';
+    bar.innerHTML = `<button class="btn-secondary" style="flex:1">取消</button><button class="btn-primary" style="flex:1">保存</button>`;
+    sheet.appendChild(bar);
+    bar.querySelector('.btn-secondary').addEventListener('click', () => modal.close());
+    bar.querySelector('.btn-primary').addEventListener('click', async () => {
+      const tagId = sel.value;
+      const date = node.querySelector('#st-date').value;
+      if (!tagId || !date) { window.toast('请填写阶段与日期'); return; }
+      const t = tags.find((x) => x.id === tagId);
+      const numOrNull = (v) => (v === undefined || v === null || v === '') ? null : Number(v);
+      const payload = {
+        tagId, date,
+        content: node.querySelector('#st-content').value.trim() || null,
+        eggCount: t && t.name === '下蛋' ? numOrNull(node.querySelector('#st-egg')?.value) : null,
+        hatchCount: t && t.name === '破壳' ? numOrNull(node.querySelector('#st-hatch')?.value) : null,
+      };
+      try {
+        await window.API.put(`/stages/${stage.id}`, payload);
+        window.toast('已更新');
+        modal.close();
+        window.location.reload();
+      } catch (e) { window.toast(e.message || '保存失败'); }
+    });
   }
 
   return { render };
