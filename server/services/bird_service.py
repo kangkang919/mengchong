@@ -262,7 +262,7 @@ def _bird_detail(conn, b: dict) -> dict:
     }
     # 后代
     offspring = fetch_all(conn, "SELECT id,name,sex,status,avatar_photo_id FROM bird WHERE father_bird_id=? OR mother_bird_id=?", (b["id"], b["id"]))
-    d["offspring"] = [dict(o) for o in offspring]
+    d["offspring"] = [{"id": o["id"], "name": o["name"], "sex": o["sex"], "status": o["status"], "avatarPhotoId": o["avatar_photo_id"]} for o in offspring]
     # 繁殖阶段时间线（作为亲鸟参与的繁殖事件下的阶段）
     events = fetch_all(conn, "SELECT id FROM breeding_event WHERE father_bird_id=? OR mother_bird_id=?", (b["id"], b["id"]))
     event_ids = [e["id"] for e in events]

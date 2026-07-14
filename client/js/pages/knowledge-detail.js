@@ -52,8 +52,7 @@ const KnowledgeDetailPage = (() => {
         </div>
         <div class="form-group">
           <div class="kb-content-wrap" id="kbContent" style="font-size:14.5px;line-height:1.8;color:var(--text-dark);white-space:pre-wrap;max-height:200px;overflow:hidden;position:relative">
-            ${window.Card.esc(kb.content)}
-            ${kb.content && kb.content.length > 200 ? '<div class="kb-expand-btn" style="position:absolute;bottom:0;left:0;right:0;height:40px;background:linear-gradient(transparent,rgba(255,255,255,0.95));display:flex;align-items:flex-end;justify-content:center;cursor:pointer;font-size:13px;color:var(--water-deep);font-weight:600">展开全文 ▾</div>' : ''}
+            ${window.Card.esc((kb.content || '').trimStart())}
           </div>
           ${(photoIds.length) ? `<div class="gallery-grid" style="margin-top:12px">${photoIds.map((id) => `<img src="/api/photos/${id}/thumb"/>`).join('')}</div>` : ''}
           ${kb.sourceUrl ? `<div style="margin-top:10px"><a href="${window.Card.esc(kb.sourceUrl)}" style="color:var(--water-deep);font-size:13px" target="_blank">来源链接 </a></div>` : ''}
@@ -67,17 +66,21 @@ const KnowledgeDetailPage = (() => {
       catch (e) { window.toast(e.message || '删除失败'); }
     });
 
-    // 展开/收起正文
-    const expandBtn = page.querySelector('.kb-expand-btn');
-    if (expandBtn) {
-      const contentWrap = page.querySelector('#kbContent');
-      expandBtn.addEventListener('click', () => {
+    // 根据实际内容高度决定是否显示展开按钮
+    const contentWrap = page.querySelector('#kbContent');
+    if (contentWrap && contentWrap.scrollHeight > contentWrap.clientHeight) {
+      const btn = document.createElement('div');
+      btn.className = 'kb-expand-btn';
+      btn.style.cssText = 'position:absolute;bottom:0;left:0;right:0;height:40px;background:linear-gradient(transparent,rgba(255,255,255,0.95));display:flex;align-items:flex-end;justify-content:center;cursor:pointer;font-size:13px;color:var(--water-deep);font-weight:600';
+      btn.textContent = '展开全文 ▾';
+      contentWrap.appendChild(btn);
+      btn.addEventListener('click', () => {
         if (contentWrap.style.maxHeight === 'none') {
           contentWrap.style.maxHeight = '200px';
-          expandBtn.innerHTML = '展开全文 ';
+          btn.textContent = '展开全文 ▾';
         } else {
           contentWrap.style.maxHeight = 'none';
-          expandBtn.innerHTML = '收起 ▴';
+          btn.textContent = '收起 ▴';
         }
       });
     }

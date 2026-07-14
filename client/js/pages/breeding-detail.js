@@ -60,7 +60,7 @@ const BreedingDetailPage = (() => {
     const tl = page.querySelector('#tl');
     renderStages(tl, ev.stages, tagMap, eventId, ev);
 
-    page.querySelector('#addStage').addEventListener('click', () => openStageForm(ev, tl));
+    page.querySelector('#addStage').addEventListener('click', () => openStageForm(ev, tl, eventId));
 
     // 删除繁殖事件
     page.querySelector('#btnDel').addEventListener('click', async () => {
@@ -102,7 +102,7 @@ const BreedingDetailPage = (() => {
             const stageTags = await window.API.get('/tags', { category: 'breeding_stage' });
             const freshTagMap = {};
             (stageTags || []).forEach((t) => { freshTagMap[t.id] = t.name; });
-            renderStages(tl, fresh.stages, freshTagMap, eventId);
+            renderStages(tl, fresh.stages, freshTagMap, eventId, ev);
           } catch (e) { window.toast(e.message || '删除失败'); }
         });
       }
@@ -119,7 +119,7 @@ const BreedingDetailPage = (() => {
     });
   }
 
-  async function openStageForm(ev, tl) {
+  async function openStageForm(ev, tl, eventId) {
     // 阶段标签选择（品种/繁殖阶段标签）
     const tags = await window.API.get('/tags', { category: 'breeding_stage' });
     const node = document.createElement('div');
@@ -224,7 +224,7 @@ const BreedingDetailPage = (() => {
         const stageTags = await window.API.get('/tags', { category: 'breeding_stage' });
         const freshTagMap = {};
         (stageTags || []).forEach((tt) => { freshTagMap[tt.id] = tt.name; });
-        renderStages(tl, fresh.stages, freshTagMap, ev.id);
+        renderStages(tl, fresh.stages, freshTagMap, ev.id, ev);
       } catch (e) { window.toast(e.message || '保存失败'); }
     });
   }
