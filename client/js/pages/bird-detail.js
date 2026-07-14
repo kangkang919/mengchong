@@ -161,6 +161,8 @@ const BirdDetailPage = (() => {
           try {
             await window.API.del(`/stages/${stageId}`);
             window.toast('已删除');
+            const contentEl = document.querySelector('.content');
+            if (contentEl) sessionStorage.setItem('birdDetailScroll', contentEl.scrollTop);
             window.location.reload();
           } catch (e) {
             window.toast(e.message || '删除失败');
@@ -186,6 +188,16 @@ const BirdDetailPage = (() => {
     });
 
     setupGalleryViewer(page, bird.galleryPhotoIds);
+
+    // 恢复滚动位置（编辑阶段保存后 reload 回来）
+    const savedScroll = sessionStorage.getItem('birdDetailScroll');
+    if (savedScroll) {
+      const contentEl = document.querySelector('.content');
+      if (contentEl) {
+        contentEl.scrollTop = parseInt(savedScroll, 10);
+        sessionStorage.removeItem('birdDetailScroll');
+      }
+    }
   }
 
   function iitem(k, v) {
@@ -366,6 +378,9 @@ const BirdDetailPage = (() => {
         await window.API.put(`/stages/${stage.id}`, payload);
         window.toast('已更新');
         modal.close();
+        // 保存当前滚动位置，reload 后恢复
+        const contentEl = document.querySelector('.content');
+        if (contentEl) sessionStorage.setItem('birdDetailScroll', contentEl.scrollTop);
         window.location.reload();
       } catch (e) { window.toast(e.message || '保存失败'); }
     });
