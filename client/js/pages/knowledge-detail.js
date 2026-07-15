@@ -71,7 +71,7 @@ const KnowledgeDetailPage = (() => {
     if (contentWrap && contentWrap.scrollHeight > contentWrap.clientHeight) {
       const btn = document.createElement('div');
       btn.className = 'kb-expand-btn';
-      btn.style.cssText = 'position:absolute;bottom:0;left:0;right:0;height:50px;background:linear-gradient(transparent,var(--kb-fade-bottom));display:flex;align-items:flex-end;justify-content:center;cursor:pointer;font-size:13px;color:var(--water-deep);font-weight:600;padding-bottom:2px';
+      btn.style.cssText = 'position:absolute;bottom:0;left:0;right:0;height:50px;background:linear-gradient(transparent,var(--kb-fade-bottom));display:flex;align-items:flex-end;justify-content:center;cursor:pointer;font-size:13px;color:var(--text-dark);font-weight:600;padding-bottom:4px';
       btn.textContent = '展开全文 ▾';
       contentWrap.appendChild(btn);
       btn.addEventListener('click', () => {
