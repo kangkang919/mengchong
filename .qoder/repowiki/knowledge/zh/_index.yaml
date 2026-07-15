@@ -3,11 +3,11 @@ schema_version: 1
 locale: zh-CN
 branch: main
 nodes_managed: true
-exported_at: "2026-07-14T00:34:47Z"
+exported_at: "2026-07-14T11:49:11Z"
 modules:
     "":
-        dir_name: 萌宠档案 — 全栈项目根目录
-        title: 萌宠档案 — 全栈项目根目录
+        dir_name: 萌宠档案全栈项目根
+        title: 萌宠档案全栈项目根
         scope:
             - .gitignore
             - CLAUDE.md
@@ -91,8 +91,8 @@ modules:
         depends_on: []
         related_to: []
     client_pwa:
-        dir_name: 萌宠档案 PWA 客户端
-        title: 萌宠档案 PWA 客户端
+        dir_name: 萌宠档案 PWA 浏览器端应用
+        title: 萌宠档案 PWA 浏览器端应用
         scope:
             - client/
         source_files: []
@@ -100,12 +100,10 @@ modules:
             - client_pwa/app_shell
             - client_pwa/assets_and_styles
         depends_on: []
-        related_to:
-            - path: server_api/birds_breeding
-            - path: server_api/knowledge_photos_tags
+        related_to: []
     client_pwa/app_shell:
-        dir_name: PWA 应用壳与运行时入口
-        title: PWA 应用壳与运行时入口
+        dir_name: 萌宠档案 PWA 应用启动壳
+        title: 萌宠档案 PWA 应用启动壳
         scope:
             - client/js/app.js
             - client/js/router.js
@@ -120,8 +118,8 @@ modules:
         depends_on: []
         related_to: []
     client_pwa/assets_and_styles:
-        dir_name: PWA 全局样式与设计系统变量
-        title: PWA 全局样式与设计系统变量
+        dir_name: 全局设计令牌与基础样式层
+        title: 全局设计令牌与基础样式层
         scope:
             - client/css/base.css
             - client/css/fonts.css
@@ -141,8 +139,8 @@ modules:
         depends_on: []
         related_to: []
     server_api:
-        dir_name: 萌宠档案后端服务（Flask API + 本地存储）
-        title: 萌宠档案后端服务（Flask API + 本地存储）
+        dir_name: Flask 宠物鸟管理 API 服务
+        title: Flask 宠物鸟管理 API 服务
         scope:
             - server/
         source_files: []
@@ -174,8 +172,7 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to:
-            - path: client_pwa
+        related_to: []
     server_api/knowledge_photos_tags:
         dir_name: 知识条目、照片与标签 API
         title: 知识条目、照片与标签 API
@@ -189,8 +186,7 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to:
-            - path: client_pwa
+        related_to: []
     ui_mockups:
         dir_name: 萌宠档案 Web 原型与交互稿
         title: 萌宠档案 Web 原型与交互稿

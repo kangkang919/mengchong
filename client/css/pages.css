@@ -268,10 +268,25 @@
 .report-actions { display: flex; gap: 10px; width: 100%; max-width: 420px; }
 .report-actions .btn-primary, .report-actions .btn-secondary { flex: 1; }
 
-/* ---------- 富文本（知识编辑）简单工具栏 ---------- */
+/* ---------- 富文本编辑器（知识编辑） ---------- */
 .kb-editor { border: 1.5px solid rgba(255,255,255,0.75); border-radius: var(--radius-input); background: var(--input-bg); }
-.kb-editor .toolbar { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.5); }
-.kb-editor textarea { width: 100%; border: none; background: transparent; outline: none; padding: 12px 15px; font-size: 15px; color: var(--text-dark); min-height: 160px; resize: vertical; }
+.kb-toolbar { display: flex; gap: 4px; padding: 6px 8px; border-bottom: 1px solid rgba(0,0,0,0.08); flex-wrap: wrap; }
+.kb-tbtn { width: 32px; height: 32px; border: none; border-radius: 8px; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #555; font-size: 15px; transition: background .15s; }
+.kb-tbtn:hover { background: rgba(0,0,0,0.06); }
+.kb-tbtn:active { background: rgba(0,0,0,0.1); }
+
+/* contentEditable 编辑器 */
+#k-content[contenteditable] { padding: 12px; min-height: 200px; outline: none; font-size: 14.5px; line-height: 1.7; color: var(--text-dark); word-break: break-word; }
+#k-content[contenteditable]:empty::before { content: attr(data-placeholder); color: var(--text-light); pointer-events: none; }
+#k-content[contenteditable] ul { list-style: disc; padding-left: 1.5em; margin: 0.5em 0; }
+#k-content[contenteditable] li { margin: 0.2em 0; }
+
+/* 知识详情富文本内容展示 */
+.kb-rich-content ul { list-style: disc; padding-left: 1.5em; margin: 0.5em 0; }
+.kb-rich-content ol { list-style: decimal; padding-left: 1.5em; margin: 0.5em 0; }
+.kb-rich-content li { margin: 0.2em 0; }
+.kb-rich-content b, .kb-rich-content strong { font-weight: 700; }
+.kb-rich-content i, .kb-rich-content em { font-style: italic; }
 
 /* 空态插画容器 */
 .empty-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 90px; }

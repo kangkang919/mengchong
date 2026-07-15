@@ -51,8 +51,8 @@ const KnowledgeDetailPage = (() => {
           ${kb.category ? `<div style="margin-top:8px"><span class="tag t-breed">${window.Card.esc(kb.category.name)}</span></div>` : ''}
         </div>
         <div class="form-group">
-          <div class="kb-content-wrap" id="kbContent" style="font-size:14.5px;line-height:1.8;color:var(--text-dark);white-space:pre-wrap;max-height:200px;overflow:hidden;position:relative">
-            ${window.Card.esc((kb.content || '').trimStart())}
+          <div class="kb-content-wrap kb-rich-content" id="kbContent" style="font-size:14.5px;line-height:1.8;color:var(--text-dark);max-height:200px;overflow:hidden;position:relative">
+            ${kb.content || ''}
           </div>
           ${(photoIds.length) ? `<div class="gallery-grid" style="margin-top:12px">${photoIds.map((id) => `<img src="/api/photos/${id}/thumb"/>`).join('')}</div>` : ''}
           ${kb.sourceUrl ? `<div style="margin-top:10px"><a href="${window.Card.esc(kb.sourceUrl)}" style="color:var(--water-deep);font-size:13px" target="_blank">来源链接 </a></div>` : ''}
@@ -117,7 +117,20 @@ const KnowledgeDetailPage = (() => {
         </div>
         <div class="form-group">
           <span class="flabel">正文 <span class="req">*</span></span>
-          <div class="kb-editor"><textarea id="k-content" placeholder="支持图文，粘贴内容…">${kb ? window.Card.esc(kb.content) : ''}</textarea></div>
+          <div class="kb-editor" style="border:1px solid rgba(255,255,255,0.5);border-radius:12px;background:rgba(255,255,255,0.45);backdrop-filter:blur(8px);overflow:hidden">
+            <div class="kb-toolbar" style="display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid rgba(0,0,0,0.08);flex-wrap:wrap">
+              <button type="button" class="kb-tbtn" data-cmd="bold" title="加粗" style="width:32px;height:32px;border:none;border-radius:8px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#555;font-weight:700;font-size:15px">B</button>
+              <button type="button" class="kb-tbtn" data-cmd="italic" title="斜体" style="width:32px;height:32px;border:none;border-radius:8px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#555;font-style:italic;font-size:15px">I</button>
+              <button type="button" class="kb-tbtn" data-cmd="insertUnorderedList" title="列表" style="width:32px;height:32px;border:none;border-radius:8px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#555;font-size:16px">&#8226;</button>
+              <div style="width:1px;height:20px;background:#ddd;margin:0 4px"></div>
+              <div style="position:relative">
+                <button type="button" class="kb-tbtn" id="kbColorBtn" title="文字颜色" style="width:32px;height:32px;border:none;border-radius:8px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#555;font-size:14px;font-weight:700">A</button>
+                <div id="kbColorPalette" style="display:none;position:absolute;top:36px;left:0;background:#fff;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,0.15);padding:8px;z-index:100;flex-wrap:wrap;gap:6px;width:140px"></div>
+              </div>
+              <div style="margin-left:auto;font-size:12px;color:var(--text-light)" id="kbWordCount">0 字</div>
+            </div>
+            <div id="k-content" contenteditable="true" style="padding:12px;min-height:200px;outline:none;font-size:14.5px;line-height:1.7;color:var(--text-dark);word-break:break-word" data-placeholder="输入知识内容...">${kb ? (kb.content || '') : ''}</div>
+          </div>
         </div>
         <div class="form-group">
           <span class="flabel">图片</span><div id="kUpload"></div>
@@ -139,9 +152,62 @@ const KnowledgeDetailPage = (() => {
     const up = window.PhotoUpload.create({ existing: photoIds, onUploaded: (ids) => { photoIds = ids; } });
     page.querySelector('#kUpload').appendChild(up.el);
 
+    // ---- 富文本编辑器逻辑 ----
+    const editor = page.querySelector('#k-content');
+    const wordCountEl = page.querySelector('#kbWordCount');
+    const COLORS = ['#333333','#8BC34A','#42A5F5','#FF8C42','#795548','#e57373'];
+
+    function updateWordCount() {
+      const text = editor.innerText || '';
+      const count = text.replace(/\s/g, '').length;
+      wordCountEl.textContent = count + ' 字';
+    }
+    updateWordCount();
+    editor.addEventListener('input', updateWordCount);
+
+    // 工具栏按钮
+    page.querySelectorAll('.kb-tbtn[data-cmd]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.execCommand(btn.dataset.cmd, false, null);
+        editor.focus();
+        updateWordCount();
+      });
+    });
+
+    // 颜色面板
+    const colorPalette = page.querySelector('#kbColorPalette');
+    COLORS.forEach((c) => {
+      const dot = document.createElement('div');
+      dot.style.cssText = `width:28px;height:28px;border-radius:50%;background:${c};cursor:pointer;border:2px solid ${c === '#333333' ? '#ccc' : 'transparent'}`;
+      dot.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.execCommand('foreColor', false, c);
+        colorPalette.style.display = 'none';
+        editor.focus();
+      });
+      colorPalette.appendChild(dot);
+    });
+    page.querySelector('#kbColorBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      colorPalette.style.display = colorPalette.style.display === 'none' ? 'flex' : 'none';
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#kbColorBtn') && !e.target.closest('#kbColorPalette')) {
+        colorPalette.style.display = 'none';
+      }
+    });
+
+    // 粘贴时去除富文本格式，只保留纯文本
+    editor.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const text = e.clipboardData.getData('text/plain');
+      document.execCommand('insertText', false, text);
+    });
+
     page.querySelector('#saveKb').addEventListener('click', async () => {
       const title = titleInput.value.trim();
-      const content = page.querySelector('#k-content').value.trim();
+      const content = page.querySelector('#k-content').innerHTML.trim();
       if (!title || !content) { window.toast('标题与正文必填'); return; }
       const payload = { title, categoryTagId, content, sourceUrl: page.querySelector('#k-url').value.trim() || null, photoIds };
       try {

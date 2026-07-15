@@ -1,6 +1,6 @@
 schema_version: 1
 module_path: client_pwa/assets_and_styles
-title: PWA 全局样式与设计系统变量
+title: 全局设计令牌与基础样式层
 scope:
     - client/css/base.css
     - client/css/fonts.css

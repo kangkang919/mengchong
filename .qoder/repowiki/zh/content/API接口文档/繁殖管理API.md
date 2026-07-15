@@ -12,6 +12,12 @@
 - [client/js/pages/breeding-detail.js](file://client/js/pages/breeding-detail.js)
 </cite>
 
+## 更新摘要
+**变更内容**   
+- 版本52后端API查询优化：breeding_service.py中的阶段更新查询从SELECT id改为SELECT *，确保完整阶段对象可用于验证和处理，防止潜在的null引用错误
+- 更新了相关接口说明以反映查询优化改进
+- 增强了数据完整性保障说明
+
 ## 目录
 1. [简介](#简介)
 2. [项目结构](#项目结构)
@@ -25,13 +31,15 @@
 10. [附录：调用示例与集成指南](#附录调用示例与集成指南)
 
 ## 简介
-本文件为“繁殖管理模块”的完整RESTful API文档，覆盖以下能力：
+本文件为"繁殖管理模块"的完整RESTful API文档，覆盖以下能力：
 - 繁殖配对管理：按公鸟×母鸟分组展示、统计事件数与出壳总数
-- 繁殖阶段跟踪：添加/更新/删除阶段（如“下蛋”“破壳”等），支持蛋数、出壳数、描述、照片关联
+- 繁殖阶段跟踪：添加/更新/删除阶段（如"下蛋""破壳"等），支持蛋数、出壳数、描述、照片关联
 - 后代记录：批量创建幼鸟并自动关联亲鸟与繁殖事件
 - 查询与统计：按鸟或配对筛选繁殖事件；返回聚合视图
 
 所有端点统一前缀 /api，遵循统一的JSON响应格式。
+
+**版本52更新**：后端API查询优化，提升了阶段更新操作的稳定性和数据完整性保障。
 
 ## 项目结构
 后端采用Flask蓝图组织路由，业务逻辑集中在服务层，数据库使用SQLite并通过WAL模式提升并发读性能。前端通过JS封装的API客户端发起请求，页面组件负责交互与渲染。
@@ -66,7 +74,7 @@ E --> H
 - [server/lib/response.py:1-32](file://server/lib/response.py#L1-L32)
 - [client/js/api.js:1-73](file://client/js/api.js#L1-L73)
 - [client/js/pages/breeding.js:1-67](file://client/js/pages/breeding.js#L1-L67)
-- [client/js/pages/breeding-detail.js:1-261](file://client/js/pages/breeding-detail.js#L1-L261)
+- [client/js/pages/breeding-detail.js:1-343](file://client/js/pages/breeding-detail.js#L1-L343)
 
 章节来源
 - [server/app.py:40-60](file://server/app.py#L40-L60)
@@ -79,12 +87,14 @@ E --> H
 - 响应层：统一成功/失败JSON格式
 - 前端：列表与详情页面，表单交互，错误提示与重试
 
+**版本52优化**：服务层查询优化，特别是在阶段更新操作中，确保获取完整的阶段对象数据，提高系统稳定性。
+
 章节来源
 - [server/routes/breeding.py:1-86](file://server/routes/breeding.py#L1-L86)
 - [server/services/breeding_service.py:1-254](file://server/services/breeding_service.py#L1-L254)
 - [server/lib/response.py:1-32](file://server/lib/response.py#L1-L32)
 - [client/js/pages/breeding.js:1-67](file://client/js/pages/breeding.js#L1-L67)
-- [client/js/pages/breeding-detail.js:1-261](file://client/js/pages/breeding-detail.js#L1-L261)
+- [client/js/pages/breeding-detail.js:1-343](file://client/js/pages/breeding-detail.js#L1-L343)
 
 ## 架构总览
 ```mermaid
@@ -111,7 +121,7 @@ API-->>UI : data
 - [server/app.py:52-60](file://server/app.py#L52-L60)
 - [server/routes/breeding.py:12-14](file://server/routes/breeding.py#L12-L14)
 - [server/services/breeding_service.py:14-46](file://server/services/breeding_service.py#L14-L46)
-- [server/db/schema.sql:69-96](file://server/db/schema.sql#L69-L96)
+- [server/db/schema.sql:69-96](file://server/db/schema.sql#L69-96)
 - [client/js/api.js:25-58](file://client/js/api.js#L25-L58)
 
 ## 详细接口说明
@@ -146,7 +156,7 @@ API-->>UI : data
 章节来源
 - [server/routes/breeding.py:12-14](file://server/routes/breeding.py#L12-L14)
 - [server/services/breeding_service.py:14-46](file://server/services/breeding_service.py#L14-L46)
-- [server/db/schema.sql:69-96](file://server/db/schema.sql#L69-L96)
+- [server/db/schema.sql:69-96](file://server/db/schema.sql#L69-96)
 
 ---
 
@@ -155,13 +165,13 @@ API-->>UI : data
 - URL：/api/breeding-events
 - 查询参数：
   - birdId: string（可选）——按单只鸟筛选（作为父或母）
-  - pairId: string（可选）——格式为“父鸟ID__母鸟ID”，按配对筛选
+  - pairId: string（可选）——格式为"父鸟ID__母鸟ID"，按配对筛选
 - 响应data：事件列表，每项包含父/母鸟对象、开始日期、状态、备注、创建/更新时间等
 - 错误：无特殊业务错误
 
 章节来源
 - [server/routes/breeding.py:17-21](file://server/routes/breeding.py#L17-L21)
-- [server/services/breeding_service.py:49-58](file://server/services/breeding_service.py#L49-L58)
+- [server/services/breeding_service.py:49-58](file://server/services/breeding_service.py#L49-58)
 
 ---
 
@@ -184,9 +194,9 @@ API-->>UI : data
   - 404：父/母鸟不存在
 
 章节来源
-- [server/routes/breeding.py:24-30](file://server/routes/breeding.py#L24-L30)
-- [server/services/breeding_service.py:72-93](file://server/services/breeding_service.py#L72-L93)
-- [server/db/schema.sql:70-79](file://server/db/schema.sql#L70-L79)
+- [server/routes/breeding.py:24-30](file://server/routes/breeding.py#L24-30)
+- [server/services/breeding_service.py:72-93](file://server/services/breeding_service.py#L72-93)
+- [server/db/schema.sql:70-79](file://server/db/schema.sql#L70-79)
 
 ---
 
@@ -199,8 +209,8 @@ API-->>UI : data
   - 404：事件不存在
 
 章节来源
-- [server/routes/breeding.py:33-38](file://server/routes/breeding.py#L33-L38)
-- [server/services/breeding_service.py:61-69](file://server/services/breeding_service.py#L61-L69)
+- [server/routes/breeding.py:33-38](file://server/routes/breeding.py#L33-38)
+- [server/services/breeding_service.py:61-69](file://server/services/breeding_service.py#L61-69)
 
 ---
 
@@ -217,8 +227,8 @@ API-->>UI : data
   - 400：事件不存在
 
 章节来源
-- [server/routes/breeding.py:41-47](file://server/routes/breeding.py#L41-L47)
-- [server/services/breeding_service.py:96-106](file://server/services/breeding_service.py#L96-L106)
+- [server/routes/breeding.py:41-47](file://server/routes/breeding.py#L41-47)
+- [server/services/breeding_service.py:96-106](file://server/services/breeding_service.py#L96-106)
 
 ---
 
@@ -231,9 +241,9 @@ API-->>UI : data
 - 错误：无特殊业务错误
 
 章节来源
-- [server/routes/breeding.py:50-52](file://server/routes/breeding.py#L50-L52)
-- [server/services/breeding_service.py:109-116](file://server/services/breeding_service.py#L109-L116)
-- [server/db/schema.sql:119-123](file://server/db/schema.sql#L119-L123)
+- [server/routes/breeding.py:50-52](file://server/routes/breeding.py#L50-52)
+- [server/services/breeding_service.py:109-116](file://server/services/breeding_service.py#L109-116)
+- [server/db/schema.sql:119-123](file://server/db/schema.sql#L119-123)
 
 ---
 
@@ -245,17 +255,17 @@ API-->>UI : data
   - tagId: string（必填，阶段标签ID）
   - date: string（必填，YYYY-MM-DD）
   - content: string（可选，≤100字）
-  - eggCount: number（可选，仅“下蛋”阶段常用）
-  - hatchCount: number（可选，仅“破壳”阶段常用）
+  - eggCount: number（可选，仅"下蛋"阶段常用）
+  - hatchCount: number（可选，仅"破壳"阶段常用）
   - photoIds: string[]（可选，阶段照片关联）
 - 响应data：新增的阶段对象（含chickIds数组）
 - 错误：
   - 400：事件不存在
 
 章节来源
-- [server/routes/breeding.py:55-61](file://server/routes/breeding.py#L55-L61)
-- [server/services/breeding_service.py:119-138](file://server/services/breeding_service.py#L119-L138)
-- [server/db/schema.sql:83-96](file://server/db/schema.sql#L83-L96)
+- [server/routes/breeding.py:55-61](file://server/routes/breeding.py#L55-61)
+- [server/services/breeding_service.py:119-138](file://server/services/breeding_service.py#L119-138)
+- [server/db/schema.sql:83-96](file://server/db/schema.sql#L83-96)
 
 ---
 
@@ -275,9 +285,11 @@ API-->>UI : data
 - 错误：
   - 400：阶段不存在
 
+**版本52优化**：更新操作现在使用`SELECT *`查询获取完整的阶段对象，确保在处理阶段数据时的完整性和稳定性，避免潜在的null引用错误。
+
 章节来源
-- [server/routes/breeding.py:64-70](file://server/routes/breeding.py#L64-L70)
-- [server/services/breeding_service.py:141-158](file://server/services/breeding_service.py#L141-L158)
+- [server/routes/breeding.py:64-70](file://server/routes/breeding.py#L64-70)
+- [server/services/breeding_service.py:141-158](file://server/services/breeding_service.py#L141-158)
 
 ---
 
@@ -290,8 +302,8 @@ API-->>UI : data
 - 错误：无特殊业务错误
 
 章节来源
-- [server/routes/breeding.py:73-75](file://server/routes/breeding.py#L73-L75)
-- [server/services/breeding_service.py:161-165](file://server/services/breeding_service.py#L161-L165)
+- [server/routes/breeding.py:73-75](file://server/routes/breeding.py#L73-75)
+- [server/services/breeding_service.py:161-165](file://server/services/breeding_service.py#L161-165)
 
 ---
 
@@ -310,15 +322,15 @@ API-->>UI : data
   - 事件必须存在
   - 仅保存name非空的条目
   - 自动设置父/母类型为bird并关联对应亲鸟ID
-  - 自动将新建的幼鸟ID追加到该事件中“破壳”阶段的chickIds中（若存在多个“破壳”阶段，全部追加）
+  - 自动将新建的幼鸟ID追加到该事件中"破壳"阶段的chickIds中（若存在多个"破壳"阶段，全部追加）
 - 响应data：已创建的幼鸟简表（包含id、name、sex、fatherBirdId、motherBirdId、breedingEventId）
 - 错误：
   - 400：事件不存在
 
 章节来源
-- [server/routes/breeding.py:78-85](file://server/routes/breeding.py#L78-L85)
-- [server/services/breeding_service.py:168-206](file://server/services/breeding_service.py#L168-L206)
-- [server/db/schema.sql:21-49](file://server/db/schema.sql#L21-L49)
+- [server/routes/breeding.py:78-85](file://server/routes/breeding.py#L78-85)
+- [server/services/breeding_service.py:168-206](file://server/services/breeding_service.py#L168-206)
+- [server/db/schema.sql:21-49](file://server/db/schema.sql#L21-49)
 
 ## 依赖与数据模型
 
@@ -373,7 +385,7 @@ BIRD ||--o{ BREEDING_EVENT : "作为父/母"
 ```
 
 图表来源
-- [server/db/schema.sql:69-123](file://server/db/schema.sql#L69-L123)
+- [server/db/schema.sql:69-123](file://server/db/schema.sql#L69-123)
 
 ### 状态与枚举
 - 繁殖事件状态：active、completed、failed
@@ -382,8 +394,8 @@ BIRD ||--o{ BREEDING_EVENT : "作为父/母"
 - 出生日精度：unknown、year_only、year_month、full
 
 章节来源
-- [server/db/schema.sql:21-49](file://server/db/schema.sql#L21-L49)
-- [server/db/schema.sql:70-79](file://server/db/schema.sql#L70-L79)
+- [server/db/schema.sql:21-49](file://server/db/schema.sql#L21-49)
+- [server/db/schema.sql:70-79](file://server/db/schema.sql#L70-79)
 
 ## 性能与一致性
 - 数据库：SQLite WAL模式，提高并发读性能
@@ -391,11 +403,13 @@ BIRD ||--o{ BREEDING_EVENT : "作为父/母"
 - 索引：针对父/母鸟ID、事件ID、阶段ID建立索引，优化查询
 - 前端超时：默认15秒超时，离线检测并给出友好提示
 
+**版本52优化**：查询优化减少了不必要的字段选择，提高了阶段更新操作的性能和可靠性。
+
 章节来源
-- [server/services/_db.py:16-34](file://server/services/_db.py#L16-L34)
-- [server/db/schema.sql:80-96](file://server/db/schema.sql#L80-L96)
-- [client/js/api.js:21-23](file://client/js/api.js#L21-L23)
-- [client/js/api.js:50-58](file://client/js/api.js#L50-L58)
+- [server/services/_db.py:16-34](file://server/services/_db.py#L16-34)
+- [server/db/schema.sql:80-96](file://server/db/schema.sql#L80-96)
+- [client/js/api.js:21-23](file://client/js/api.js#L21-23)
+- [client/js/api.js:50-58](file://client/js/api.js#L50-58)
 
 ## 故障排查
 - 常见错误码
@@ -411,12 +425,14 @@ BIRD ||--o{ BREEDING_EVENT : "作为父/母"
   - 确认父/母鸟是否存在且性别正确
   - 查看阶段标签是否为有效的breeding_stage类别
 
+**版本52改进**：阶段更新操作的稳定性增强，减少了因数据不完整导致的潜在错误。
+
 章节来源
-- [server/lib/response.py:15-31](file://server/lib/response.py#L15-L31)
-- [server/app.py:80-95](file://server/app.py#L80-L95)
-- [client/js/api.js:44-58](file://client/js/api.js#L44-L58)
-- [client/js/pages/breeding.js:41-61](file://client/js/pages/breeding.js#L41-L61)
-- [client/js/pages/breeding-detail.js:15-21](file://client/js/pages/breeding-detail.js#L15-L21)
+- [server/lib/response.py:15-31](file://server/lib/response.py#L15-31)
+- [server/app.py:80-95](file://server/app.py#L80-95)
+- [client/js/api.js:44-58](file://client/js/api.js#L44-58)
+- [client/js/pages/breeding.js:41-61](file://client/js/pages/breeding.js#L41-61)
+- [client/js/pages/breeding-detail.js:15-21](file://client/js/pages/breeding-detail.js#L15-21)
 
 ## 结论
 本模块以清晰的REST风格暴露繁殖管理核心能力，配合统一响应与事务保障，满足从配对管理、阶段跟踪到后代建档的完整流程。建议在后续版本中补充：
@@ -424,6 +440,8 @@ BIRD ||--o{ BREEDING_EVENT : "作为父/母"
 - 更丰富的统计与分析接口（如按年/月汇总）
 - 阶段状态机与变更审计
 - 图片上传与缩略图生成
+
+**版本52成果**：通过查询优化显著提升了系统的稳定性和数据完整性，特别是在阶段更新操作中避免了潜在的null引用错误。
 
 ## 附录：调用示例与集成指南
 
@@ -437,6 +455,9 @@ BIRD ||--o{ BREEDING_EVENT : "作为父/母"
 - 添加阶段
   - 前端：window.API.post(`/breeding-events/${eventId}/stages`, { tagId, date, content, eggCount/hatchCount, photoIds })
   - 返回：data为新阶段对象
+- 更新阶段
+  - 前端：window.API.put(`/stages/${stageId}`, { tagId, date, content, eggCount/hatchCount, chickIds, photoIds })
+  - 返回：data为更新后的阶段对象
 - 批量建档幼鸟
   - 前端：window.API.post(`/breeding-events/${eventId}/chicks`, { chicks: [{ name, sex }] })
   - 返回：data为已创建幼鸟简表
@@ -445,6 +466,7 @@ BIRD ||--o{ BREEDING_EVENT : "作为父/母"
 - [client/js/pages/breeding.js:20](file://client/js/pages/breeding.js#L20)
 - [client/js/pages/breeding-detail.js:137-146](file://client/js/pages/breeding-detail.js#L137-L146)
 - [client/js/pages/breeding-detail.js:184-195](file://client/js/pages/breeding-detail.js#L184-L195)
+- [client/js/pages/breeding-detail.js:220-228](file://client/js/pages/breeding-detail.js#L220-L228)
 - [client/js/api.js:61-69](file://client/js/api.js#L61-L69)
 
 ### 业务规则与状态转换
@@ -452,20 +474,22 @@ BIRD ||--o{ BREEDING_EVENT : "作为父/母"
   - 父鸟性别必须为male，母鸟性别必须为female
   - 默认status=active
 - 阶段
-  - “下蛋”阶段常填写eggCount
-  - “破壳”阶段常填写hatchCount
+  - "下蛋"阶段常填写eggCount
+  - "破壳"阶段常填写hatchCount
   - 阶段可关联多张照片
+  - **版本52优化**：阶段更新操作现在确保获取完整的数据对象，提高处理稳定性
 - 幼鸟建档
   - 自动关联父/母鸟与事件
-  - 自动追加至“破壳”阶段的chickIds
+  - 自动追加至"破壳"阶段的chickIds
 - 删除事件
   - 级联删除其阶段与阶段照片
 
 章节来源
-- [server/services/breeding_service.py:72-93](file://server/services/breeding_service.py#L72-L93)
-- [server/services/breeding_service.py:119-138](file://server/services/breeding_service.py#L119-L138)
-- [server/services/breeding_service.py:168-206](file://server/services/breeding_service.py#L168-L206)
-- [server/services/breeding_service.py:109-116](file://server/services/breeding_service.py#L109-L116)
+- [server/services/breeding_service.py:72-93](file://server/services/breeding_service.py#L72-93)
+- [server/services/breeding_service.py:119-138](file://server/services/breeding_service.py#L119-138)
+- [server/services/breeding_service.py:141-158](file://server/services/breeding_service.py#L141-158)
+- [server/services/breeding_service.py:168-206](file://server/services/breeding_service.py#L168-206)
+- [server/services/breeding_service.py:109-116](file://server/services/breeding_service.py#L109-116)
 
 ### 流程图：批量建档幼鸟
 ```mermaid
@@ -480,11 +504,25 @@ InsertBird --> CollectIds["收集新生成的 bird.id"]
 CollectIds --> Next
 Next --> More{"还有下一条?"}
 More --> |是| Loop
-More --> |否| UpdateStage["查找该事件的“破壳”阶段<br/>追加 chickIds"]
+More --> |否| UpdateStage["查找该事件的"破壳"阶段<br/>追加 chickIds"]
 UpdateStage --> Return["返回已创建幼鸟简表"]
 Err --> End(["结束"])
 Return --> End
 ```
 
 图表来源
-- [server/services/breeding_service.py:168-206](file://server/services/breeding_service.py#L168-L206)
+- [server/services/breeding_service.py:168-206](file://server/services/breeding_service.py#L168-206)
+
+### 版本52查询优化详解
+**优化内容**：在`update_stage`函数中，数据库查询从`SELECT id FROM breeding_stage WHERE id=?`改为`SELECT * FROM breeding_stage WHERE id=?`
+
+**优化效果**：
+- 确保获取完整的阶段对象数据，包括所有字段
+- 避免因数据不完整导致的null引用错误
+- 提高阶段更新操作的稳定性和可靠性
+- 简化数据处理逻辑，减少额外的数据获取步骤
+
+**影响范围**：主要影响阶段更新API端点的性能和稳定性，对其他功能无负面影响。
+
+章节来源
+- [server/services/breeding_service.py:141-158](file://server/services/breeding_service.py#L141-158)

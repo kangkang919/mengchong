@@ -1,6 +1,6 @@
 schema_version: 1
 module_path: server_api
-title: 萌宠档案后端服务（Flask API + 本地存储）
+title: Flask 宠物鸟管理 API 服务
 scope:
     - server/
 source_files: []

@@ -1,6 +1,6 @@
 schema_version: 1
 module_path: client_pwa/app_shell
-title: PWA 应用壳与运行时入口
+title: 萌宠档案 PWA 应用启动壳
 scope:
     - client/js/app.js
     - client/js/router.js

@@ -8,5 +8,4 @@ scope:
     - server/services/breeding_service.py
 source_files: []
 depends_on: []
-related_to:
-    - path: client_pwa
+related_to: []
