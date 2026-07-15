@@ -117,7 +117,7 @@ const KnowledgeDetailPage = (() => {
         </div>
         <div class="form-group">
           <span class="flabel">正文 <span class="req">*</span></span>
-          <div class="kb-editor" style="border:1px solid rgba(255,255,255,0.5);border-radius:12px;background:rgba(255,255,255,0.45);backdrop-filter:blur(8px);overflow:hidden">
+          <div class="kb-editor" style="overflow:hidden">
             <div class="kb-toolbar" style="display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid rgba(0,0,0,0.08);flex-wrap:wrap">
               <button type="button" class="kb-tbtn" data-cmd="bold" title="加粗" style="width:32px;height:32px;border:none;border-radius:8px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#555;font-weight:700;font-size:15px">B</button>
               <button type="button" class="kb-tbtn" data-cmd="italic" title="斜体" style="width:32px;height:32px;border:none;border-radius:8px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#555;font-style:italic;font-size:15px">I</button>
@@ -125,7 +125,7 @@ const KnowledgeDetailPage = (() => {
               <div style="width:1px;height:20px;background:#ddd;margin:0 4px"></div>
               <div style="position:relative">
                 <button type="button" class="kb-tbtn" id="kbColorBtn" title="文字颜色" style="width:32px;height:32px;border:none;border-radius:8px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#555;font-size:14px;font-weight:700">A</button>
-                <div id="kbColorPalette" style="display:none;position:absolute;top:36px;left:0;background:#fff;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,0.15);padding:8px;z-index:100;flex-wrap:wrap;gap:6px;width:140px"></div>
+                <div id="kbColorPalette" style="display:none;position:absolute;top:36px;left:0;background:var(--card-bg-strong);border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,0.25);padding:8px;z-index:100;flex-wrap:wrap;gap:6px;width:140px;border:1px solid var(--card-border)"></div>
               </div>
               <div style="margin-left:auto;font-size:12px;color:var(--text-light)" id="kbWordCount">0 字</div>
             </div>

@@ -72,6 +72,27 @@ import './components/report.js';
   }
   window.setBackground = setBackground;
 
+  /* ---------- 主题切换（亮色/暗色） ---------- */
+  // localStorage key: mc-theme，值: 'light' | 'dark'
+  function applyTheme(theme) {
+    if (theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+  }
+  function getTheme() {
+    try { return localStorage.getItem('mc-theme') || 'light'; } catch(e) { return 'light'; }
+  }
+  function setTheme(theme) {
+    try { localStorage.setItem('mc-theme', theme); } catch(e) {}
+    applyTheme(theme);
+  }
+  // 启动时立即应用（在路由之前）
+  applyTheme(getTheme());
+  window.setTheme = setTheme;
+  window.getTheme = getTheme;
+
   /* ---------- 路由注册 ---------- */
   function registerRoutes() {
     // 懒加载页面模块

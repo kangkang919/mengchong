@@ -222,3 +222,80 @@ textarea.finput { min-height: 80px; resize: vertical; line-height: 1.5; }
 .viewer-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.15); color: var(--cloud-white); display: flex; align-items: center; justify-content: center; }
 .viewer-nav.prev { left: 14px; }
 .viewer-nav.next { right: 14px; }
+
+/* ============ 暗色系覆盖（组件层） ============ */
+/* 卡片 hover 暗色 */
+[data-theme="dark"] .ccard {
+  border: 1px solid rgba(60,60,65,0.6);
+}
+[data-theme="dark"] .ccard:hover {
+  box-shadow: 0 8px 28px rgba(0,0,0,0.4), 0 2px 6px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+/* 头像边框暗色 */
+[data-theme="dark"] .bavatar {
+  border-color: #2A5A7C;
+}
+/* 标签 chip 暗色 */
+[data-theme="dark"] .tag-chip {
+  background: rgba(50,50,55,0.6); color: var(--text-dark);
+  border: 1px solid rgba(60,60,65,0.5); box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+[data-theme="dark"] .tag-chip.active {
+  border-color: rgba(60,80,120,0.5);
+}
+/* 照片上传区暗色 */
+[data-theme="dark"] .pu-cell, [data-theme="dark"] .pu-add {
+  border: 1px solid rgba(60,60,65,0.5);
+}
+[data-theme="dark"] .pu-add {
+  background: rgba(50,50,55,0.5); border-color: rgba(80,80,90,0.5);
+}
+[data-theme="dark"] .pu-del {
+  background: rgba(50,50,55,0.85);
+}
+/* 区块标题暗色 */
+[data-theme="dark"] .stitle {
+  background: rgba(50,50,55,0.65);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+/* 字段标签暗色 */
+[data-theme="dark"] .flabel {
+  background: rgba(50,50,55,0.6);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+/* 输入框暗色 */
+[data-theme="dark"] .finput {
+  border: 1.5px solid rgba(60,60,65,0.6);
+}
+[data-theme="dark"] .finput:focus {
+  border-color: #3E7BD8;
+}
+/* 五态 spinner 暗色 */
+[data-theme="dark"] .spinner {
+  border: 3px solid rgba(60,60,65,0.5); border-top-color: #5F96D8;
+}
+/* 骨架屏暗色 */
+[data-theme="dark"] .skeleton {
+  background: linear-gradient(90deg, rgba(50,50,55,0.4) 25%, rgba(60,60,65,0.5) 50%, rgba(50,50,55,0.4) 75%);
+  background-size: 200% 100%;
+}
+[data-theme="dark"] .skeleton-card {
+  background: rgba(45,45,50,0.6);
+}
+/* 弹窗暗色 */
+[data-theme="dark"] .modal-mask {
+  background: rgba(0,0,0,0.6);
+}
+[data-theme="dark"] .modal-sheet {
+  background: rgba(40,40,45,0.95);
+  border: 1px solid rgba(60,60,65,0.6);
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.5);
+}
+/* 按钮暗色边框 */
+[data-theme="dark"] .btn-primary {
+  border: 1px solid rgba(60,80,120,0.5);
+}
+/* 图片查看器暗色（已经够暗，微调） */
+[data-theme="dark"] .viewer-mask {
+  background: rgba(0,0,0,0.92);
+}

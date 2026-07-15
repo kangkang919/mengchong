@@ -290,3 +290,138 @@
 
 /* 空态插画容器 */
 .empty-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 90px; }
+
+/* ============ 暗色系覆盖（页面层） ============ */
+/* 返回按钮暗色 */
+[data-theme="dark"] .back-btn {
+  background: rgba(50,50,55,0.7); border: 1px solid rgba(60,60,65,0.5);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+/* 首页 header 搜索按钮暗色 */
+[data-theme="dark"] .home-header .header-search-btn {
+  background: rgba(50,50,55,0.7); border: 1px solid rgba(60,60,65,0.5);
+}
+/* Tab 暗色 */
+[data-theme="dark"] .tab {
+  background: rgba(50,50,55,0.55); border: 1px solid rgba(60,60,65,0.5);
+}
+/* 档案详情 hero 暗色 */
+[data-theme="dark"] .detail-hero {
+  background: rgba(40,40,45,0.55);
+  box-shadow: 0 4px 18px rgba(0,0,0,0.2);
+}
+/* 编辑按钮暗色 */
+[data-theme="dark"] .detail-edit-btn {
+  background: rgba(50,50,55,0.7); border: 1px solid rgba(60,60,65,0.5);
+}
+/* 信息网格暗色 */
+[data-theme="dark"] .iitem {
+  background: rgba(50,50,55,0.65); border: 1px solid rgba(60,60,65,0.5);
+}
+/* 画廊图片暗色边框 */
+[data-theme="dark"] .gallery-grid img {
+  border: 1px solid rgba(60,60,65,0.5);
+}
+/* 亲鸟卡片暗色 */
+[data-theme="dark"] .parent-card {
+  background: rgba(50,50,55,0.65); border: 1px solid rgba(60,60,65,0.5);
+}
+/* 时间线暗色 */
+[data-theme="dark"] .timeline {
+  background: rgba(50,50,55,0.55); border: 1px solid rgba(60,60,65,0.4);
+}
+[data-theme="dark"] .tl-dot {
+  border-color: rgba(40,40,45,0.9);
+}
+[data-theme="dark"] .tl-content {
+  color: #B0B0B0; text-shadow: none;
+}
+/* 空状态玻璃卡片暗色 */
+[data-theme="dark"] .empty-glass {
+  background: rgba(50,50,55,0.55); border: 1px solid rgba(60,60,65,0.5);
+}
+/* 表单组暗色 */
+[data-theme="dark"] .form-group {
+  background: rgba(50,50,55,0.65); box-shadow: 0 4px 16px rgba(0,0,0,0.2); border: 1px solid rgba(60,60,65,0.5);
+}
+/* 分段选择器暗色 */
+[data-theme="dark"] .seg {
+  background: rgba(50,50,55,0.5);
+}
+/* 头像上传区暗色 */
+[data-theme="dark"] .avatar-upzone {
+  background: rgba(50,50,55,0.4); border: 2px dashed rgba(80,80,90,0.6);
+}
+[data-theme="dark"] .avatar-upzone:hover {
+  border-color: #3E7BD8; background: rgba(62,123,216,0.08);
+}
+[data-theme="dark"] .avatar-upzone .upreview {
+  background: rgba(50,50,55,0.5); box-shadow: 0 4px 14px rgba(0,0,0,0.2), inset 0 0 0 2px rgba(60,60,65,0.5);
+}
+/* 繁殖详情头部暗色 */
+[data-theme="dark"] .bh-card {
+  background: rgba(50,50,55,0.6); border: 1px solid rgba(60,60,65,0.5);
+}
+/* 标签管理行暗色 */
+[data-theme="dark"] .tag-row {
+  border-bottom: 1px solid rgba(60,60,65,0.4);
+}
+[data-theme="dark"] .tag-row .tr-edit, [data-theme="dark"] .tag-row .tr-del {
+  background: rgba(50,50,55,0.5);
+}
+[data-theme="dark"] .tag-group {
+  border: 1px solid rgba(60,60,65,0.3);
+}
+/* 富文本编辑器暗色 */
+[data-theme="dark"] .kb-editor {
+  border: 1.5px solid rgba(60,60,65,0.6); background: var(--input-bg);
+}
+[data-theme="dark"] .kb-toolbar {
+  border-bottom: 1px solid rgba(60,60,65,0.4);
+}
+[data-theme="dark"] .kb-tbtn { color: #B0B0B0; }
+[data-theme="dark"] .kb-tbtn:hover { background: rgba(255,255,255,0.08); }
+/* 设置页 logo 阴影暗色 */
+[data-theme="dark"] .settings-logo img {
+  box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+}
+
+/* ---------- 主题切换 UI ---------- */
+.theme-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 0;
+}
+.theme-label {
+  font-size: 14px; font-weight: 500; color: var(--text-dark);
+}
+.theme-toggle {
+  display: flex; gap: 10px;
+}
+.theme-opt {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  cursor: pointer; padding: 6px 12px; border-radius: 12px;
+  border: 2px solid transparent; transition: all .2s ease;
+}
+.theme-opt.active {
+  border-color: var(--sky-top);
+  background: rgba(62,139,216,0.08);
+}
+.theme-opt span {
+  font-size: 11.5px; font-weight: 600; color: var(--text-mid);
+}
+.theme-opt.active span { color: var(--sky-top); }
+.theme-preview {
+  width: 48px; height: 32px; border-radius: 8px;
+  border: 1px solid rgba(120,120,120,0.2);
+}
+.theme-preview.theme-light {
+  background: linear-gradient(180deg, #87CEEB 0%, #B8E0F0 100%);
+}
+.theme-preview.theme-dark {
+  background: linear-gradient(180deg, #2C3E50 0%, #1E1E1E 100%);
+}
+/* 暗色下主题切换 UI */
+[data-theme="dark"] .theme-opt.active {
+  border-color: #5F96D8; background: rgba(62,123,216,0.15);
+}
+[data-theme="dark"] .theme-opt.active span { color: #5F96D8; }

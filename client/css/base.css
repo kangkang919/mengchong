@@ -219,3 +219,49 @@ input, textarea, select { font-family: inherit; }
   0%, 100% { transform: translateY(0); }
   50%      { transform: translateY(-8px); }
 }
+
+/* ============ 暗色系覆盖（base 层） ============ */
+[data-theme="dark"] body {
+  background: #1E1E1E;
+}
+/* 背景图压暗 */
+[data-theme="dark"] .bg-photo {
+  filter: brightness(0.3) saturate(0.6);
+}
+/* overlay 暗化 */
+[data-theme="dark"] .bg-overlay {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(40,40,50,0.3) 0%, transparent 55%),
+    radial-gradient(ellipse 110% 70% at 50% 112%, rgba(20,20,30,0.2) 0%, transparent 52%),
+    linear-gradient(180deg, rgba(30,30,40,0.1) 0%, transparent 38%, rgba(20,20,30,0.05) 72%, rgba(25,25,35,0.15) 100%);
+}
+/* 光线暗化 */
+[data-theme="dark"] .ray {
+  background: linear-gradient(180deg, rgba(60,60,80,0.08), transparent 72%);
+  opacity: 0.12;
+}
+/* 底部遮罩暗化 */
+[data-theme="dark"] .bg-scrim {
+  background: linear-gradient(180deg,
+    rgba(30,30,30,0.3) 0%, rgba(30,30,30,0.1) 16%,
+    rgba(30,30,30,0.05) 40%, rgba(30,30,30,0.05) 64%,
+    rgba(30,30,30,0.4) 100%);
+}
+/* 底部导航暗色玻璃 */
+[data-theme="dark"] .nav-pill {
+  background: rgba(35,35,40,0.82);
+  border: 1px solid rgba(60,60,65,0.6);
+  box-shadow: 0 6px 28px rgba(0,0,0,0.4);
+}
+/* 保存栏暗色渐变 */
+[data-theme="dark"] .save-bar {
+  background: linear-gradient(180deg, rgba(30,30,30,0) 0%, rgba(30,30,30,0.9) 40%);
+}
+/* Toast 暗色 */
+[data-theme="dark"] .toast {
+  background: rgba(50,50,55,0.92);
+}
+/* 开机页暗色 */
+[data-theme="dark"] .splash {
+  background: linear-gradient(180deg, #1E1E1E 0%, #2C3E50 100%);
+}

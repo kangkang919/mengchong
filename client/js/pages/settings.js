@@ -9,6 +9,23 @@ const SettingsPage = (() => {
       <div class="page-title"><span class="pt-name">设置</span></div>
       <div class="content" style="top:108px">
         <div class="form-group">
+          <div class="stitle" style="margin-top:0">外观</div>
+          <div class="theme-row">
+            <span class="theme-label">背景风格</span>
+            <div class="theme-toggle" id="themeToggle">
+              <div class="theme-opt" data-val="light">
+                <div class="theme-preview theme-light"></div>
+                <span>亮色</span>
+              </div>
+              <div class="theme-opt" data-val="dark">
+                <div class="theme-preview theme-dark"></div>
+                <span>暗色</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
           <div class="stitle" style="margin-top:0">数据与内容</div>
           <a class="tag-row" href="#/settings/tags" style="text-decoration:none;color:inherit">
             <span class="tr-name">标签管理</span>
@@ -38,6 +55,18 @@ const SettingsPage = (() => {
     root.appendChild(page);
 
     page.querySelector('#exportRow').addEventListener('click', () => doExport());
+
+    // 主题切换
+    const currentTheme = window.getTheme();
+    const toggle = page.querySelector('#themeToggle');
+    toggle.querySelectorAll('.theme-opt').forEach((opt) => {
+      if (opt.dataset.val === currentTheme) opt.classList.add('active');
+      opt.addEventListener('click', () => {
+        toggle.querySelectorAll('.theme-opt').forEach(o => o.classList.remove('active'));
+        opt.classList.add('active');
+        window.setTheme(opt.dataset.val);
+      });
+    });
   }
 
   async function doExport() {

@@ -258,7 +258,7 @@ const BirdDetailPage = (() => {
       const isDefaultOpen = idx === 0;
       return `
         <div class="breed-event-group" style="margin-bottom:10px">
-          <div class="breed-event-header" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(255,255,255,0.62);backdrop-filter:blur(12px);border-radius:14px;border:1px solid rgba(255,255,255,0.7);cursor:pointer;user-select:none" data-event-id="${eid}">
+          <div class="breed-event-header" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--glass-bg);backdrop-filter:blur(12px);border-radius:14px;border:1px solid var(--glass-border);cursor:pointer;user-select:none" data-event-id="${eid}">
             <div style="font-size:13.5px;font-weight:600;color:var(--text-dark);text-shadow:var(--text-halo)">${window.Card.esc(fatherName)} × ${window.Card.esc(motherName)}<span style="font-size:11.5px;color:var(--text-light);margin-left:8px">${startDate}</span></div>
             <svg class="breed-event-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-mid)" stroke-width="2" stroke-linecap="round" style="transition:transform .25s ease;transform:rotate(${isDefaultOpen ? '180' : '0'}deg)"><path d="M6 9l6 6 6-6"/></svg>
           </div>

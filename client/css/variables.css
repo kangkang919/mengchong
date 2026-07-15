@@ -72,3 +72,61 @@
   --radius-input: 15px;
   --maxw-content: 960px;
 }
+
+/* ============================================================
+ * 暗色系覆盖（[data-theme="dark"]）
+ * 用户可在设置页切换亮色/暗色，偏好存 localStorage key: mc-theme
+ * ============================================================ */
+[data-theme="dark"] {
+  /* 天空蓝主色 → 深蓝灰 */
+  --sky-top: #2C3E50;
+  --sky-mid: #34495E;
+  --sky-bottom: #1E1E1E;
+  /* 云白 → 暗灰 */
+  --cloud-white: rgba(230,230,230,0.92);
+  --cloud-shadow: rgba(0,0,0,0.3);
+  /* 水色系 → 暗化 */
+  --water-deep: #1A3A5C;
+  --water-mid: #2A5A7C;
+  --water-light: #4A7A9C;
+  --water-reflection: rgba(255,255,255,0.08);
+  /* 暖强调色保持 */
+  --accent-warm: #FF9A6C;
+  --accent-orange: #FF8C42;
+  /* 文字 → 浅色 */
+  --text-dark: #E0E0E0;
+  --text-mid: #A0A0A0;
+  --text-light: #707070;
+  /* 卡片/玻璃拟态 → 深色半透明 */
+  --card-bg: rgba(40,40,45,0.82);
+  --card-border: rgba(60,60,65,0.6);
+  --glass-bg: rgba(45,45,50,0.65);
+  --glass-border: rgba(60,60,65,0.5);
+  /* 标签语义色保持 */
+  --tag-breed: #5BA8D0;
+  --tag-stage: #70BB9B;
+  --tag-male: #42A5F5;
+  --tag-female: #EC407A;
+  /* 状态色保持 */
+  --status-keeping: #4CAF50;
+  --status-transferred: #9E9E9E;
+  --status-deceased: #78909C;
+  /* 导航/按钮渐变保持 */
+  --grad-blue: linear-gradient(135deg, #3E7BD8, #5F96D8);
+  --grad-blue-deep: linear-gradient(135deg, #3E7BD8, #3F6FC4);
+  --grad-orange: linear-gradient(135deg, #FF8C5A, #FF6F2E);
+  --grad-danger: linear-gradient(135deg, #FF7043, #E64A19);
+  --grad-vbar: linear-gradient(180deg, #3E7BD8, #FF7E3A);
+  /* 次按钮底 */
+  --btn-secondary-bg: rgba(60,60,70,0.5);
+  /* FAB 阴影 */
+  --fab-shadow: 0 5px 22px rgba(255,140,66,0.3);
+  /* 卡片阴影 */
+  --card-shadow: 0 6px 26px rgba(0,0,0,0.35), 0 2px 6px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+  /* 文字 halo → 暗色不需要白边 */
+  --text-halo: 0 1px 5px rgba(0,0,0,0.5), 0 0 2px rgba(0,0,0,0.3);
+  /* 鸟卡/配对卡/知识卡底色 */
+  --card-bg-strong: rgba(40,40,45,0.85);
+  /* 输入/控件玻璃底 */
+  --input-bg: rgba(50,50,55,0.7);
+}
