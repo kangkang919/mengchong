@@ -1,6 +1,6 @@
 schema_version: 1
 module_path: client_pwa/assets_and_styles
-title: 全局设计令牌与基础样式层
+title: 全局样式与基础 UI 骨架（CSS 变量/字体/Reset）
 scope:
     - client/css/base.css
     - client/css/fonts.css

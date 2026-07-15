@@ -303,7 +303,12 @@
 }
 /* Tab 暗色 */
 [data-theme="dark"] .tab {
-  background: rgba(50,50,55,0.55); border: 1px solid rgba(60,60,65,0.5);
+  background: rgba(55,55,60,0.7); border: 1px solid rgba(70,70,75,0.6); color: #C0C0C0;
+}
+[data-theme="dark"] .tab.active {
+  background: var(--grad-blue); color: var(--cloud-white);
+  border-color: rgba(60,80,120,0.5);
+  box-shadow: 0 3px 12px rgba(74,144,217,0.42);
 }
 /* 档案详情 hero 暗色 */
 [data-theme="dark"] .detail-hero {

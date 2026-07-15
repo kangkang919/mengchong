@@ -71,15 +71,17 @@ const KnowledgeDetailPage = (() => {
     if (contentWrap && contentWrap.scrollHeight > contentWrap.clientHeight) {
       const btn = document.createElement('div');
       btn.className = 'kb-expand-btn';
-      btn.style.cssText = 'position:absolute;bottom:0;left:0;right:0;height:40px;background:linear-gradient(transparent,rgba(255,255,255,0.95));display:flex;align-items:flex-end;justify-content:center;cursor:pointer;font-size:13px;color:var(--water-deep);font-weight:600';
+      btn.style.cssText = 'position:absolute;bottom:0;left:0;right:0;height:50px;background:linear-gradient(transparent,var(--kb-fade-bottom));display:flex;align-items:flex-end;justify-content:center;cursor:pointer;font-size:13px;color:var(--water-deep);font-weight:600;padding-bottom:2px';
       btn.textContent = '展开全文 ▾';
       contentWrap.appendChild(btn);
       btn.addEventListener('click', () => {
         if (contentWrap.style.maxHeight === 'none') {
           contentWrap.style.maxHeight = '200px';
+          contentWrap.style.paddingBottom = '0';
           btn.textContent = '展开全文 ▾';
         } else {
           contentWrap.style.maxHeight = 'none';
+          contentWrap.style.paddingBottom = '50px';
           btn.textContent = '收起 ▴';
         }
       });
