@@ -33,6 +33,20 @@ export const API = (() => {
     }
     try {
       const resp = await Promise.race([fetch(url, opts), _timeout(timeout)]);
+
+      // 401 未授权：清除登录状态，跳转登录页
+      if (resp.status === 401) {
+        window._authChecked = false;
+        window._currentUser = null;
+        // 避免在登录页重复跳转
+        if (!window.location.hash.includes('/login')) {
+          window.Router.go('/login');
+        }
+        const err = new Error('请先登录');
+        err.code = 401;
+        throw err;
+      }
+
       let json;
       const ct = resp.headers.get('Content-Type') || '';
       if (ct.includes('application/json')) {
@@ -42,6 +56,14 @@ export const API = (() => {
         return { _raw: resp };
       }
       if (json.code !== 0) {
+        // 业务层 401（如 cookie 过期）
+        if (json.code === 401) {
+          window._authChecked = false;
+          window._currentUser = null;
+          if (!window.location.hash.includes('/login')) {
+            window.Router.go('/login');
+          }
+        }
         const err = new Error(json.message || '请求失败');
         err.code = json.code;
         throw err;
@@ -49,6 +71,7 @@ export const API = (() => {
       return json.data;
     } catch (e) {
       if (e.message === '请求超时') throw e;
+      if (e.code === 401) throw e; // 401 已处理，直接抛出
       if (!navigator.onLine) {
         const err = new Error('无网络连接');
         err.offline = true;

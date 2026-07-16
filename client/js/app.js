@@ -21,6 +21,27 @@ import './components/cropper.js';
 import './components/modal.js';
 import './components/report.js';
 
+/* ---------- 认证状态管理 ---------- */
+// 登录状态缓存（内存变量，刷新即清空）
+window._authChecked = false;
+window._currentUser = null;
+
+// 检查登录状态（仅首次请求 API，后续用缓存）
+async function checkAuth() {
+  if (window._authChecked) return true;
+  try {
+    const data = await window.API.get('/auth/me');
+    window._currentUser = data;
+    window._authChecked = true;
+    return true;
+  } catch (e) {
+    window._authChecked = false;
+    window._currentUser = null;
+    return false;
+  }
+}
+window.checkAuth = checkAuth;
+
   /* ---------- 全局 Toast ---------- */
   function toast(message, duration = 2600) {
     const root = document.getElementById('toast-root');
@@ -97,6 +118,7 @@ import './components/report.js';
   function registerRoutes() {
     // 懒加载页面模块
     const pages = {
+      login: () => import('./pages/login.js'),
       home: () => import('./pages/home.js'),
       birdDetail: () => import('./pages/bird-detail.js'),
       birdForm: () => import('./pages/bird-form.js'),
@@ -110,6 +132,10 @@ import './components/report.js';
 
     const TAB_BG = { home: 'bg-1', breeding: 'bg-5', knowledge: 'bg-6', settings: 'bg-7' };
 
+    // 登录页（无需认证）
+    Router.add('/login', (p, q) => loadPage('login', 'bg-1', pages.login, p, q));
+
+    // 业务路由（需认证，由 setBeforeEach 守卫）
     Router.add('/', (p, q) => loadPage('home', TAB_BG.home, pages.home, p, q));
     Router.add('/bird/new', (p, q) => loadPage('birdForm', 'bg-3', pages.birdForm, p, q));
     Router.add('/bird/:id', (p, q) => loadPage('birdDetail', 'bg-2', pages.birdDetail, p, q));
@@ -125,6 +151,22 @@ import './components/report.js';
     Router.add('/settings/tags', (p, q) => loadPage('tags', TAB_BG.settings, pages.tags, p, q));
 
     Router.setNotFound(() => loadPage('home', TAB_BG.home, pages.home, {}, {}));
+
+    // 路由守卫：未登录时拦截所有非 /login 路由
+    Router.setBeforeEach(async (path, query) => {
+      // 登录页无需认证
+      if (path === '/login') return true;
+      // 检查登录状态
+      const ok = await checkAuth();
+      if (!ok) {
+        // 未登录，跳转登录页
+        if (!window.location.hash.includes('/login')) {
+          window.location.hash = '#/login';
+        }
+        return false;
+      }
+      return true;
+    });
   }
 
   let loadingPromise = null;
