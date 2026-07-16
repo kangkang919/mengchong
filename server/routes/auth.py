@@ -91,3 +91,21 @@ def invite():
         return success(result)
     except Exception as e:
         return error_response(500, f"创建邀请账号失败：{e}")
+
+
+@bp.route("/change-password", methods=["POST"])
+@auth_required
+def change_password():
+    """修改密码（仅已登录用户可操作）。"""
+    payload = request.get_json(silent=True) or {}
+    old_password = payload.get("oldPassword", "")
+    new_password = payload.get("newPassword", "")
+
+    if not old_password or not new_password:
+        return error_response(400, "旧密码和新密码不能为空")
+
+    try:
+        result = auth_service.change_password(g.user_id, old_password, new_password)
+        return success(result)
+    except ValueError as e:
+        return error_response(400, str(e))

@@ -78,6 +78,21 @@ def get_user_by_id(user_id: int) -> dict | None:
         return fetch_one(conn, "SELECT id, email, created_at FROM user WHERE id = ?", (user_id,))
 
 
+def change_password(user_id: int, old_password: str, new_password: str) -> dict:
+    """修改密码，验证旧密码后更新。"""
+    if len(new_password) < 6:
+        raise ValueError("新密码至少 6 位")
+    with db_connection() as conn:
+        user = fetch_one(conn, "SELECT password_hash FROM user WHERE id = ?", (user_id,))
+        if not user:
+            raise ValueError("用户不存在")
+        if not _verify_password(old_password, user["password_hash"]):
+            raise ValueError("旧密码错误")
+        new_hash = _hash_password(new_password)
+        conn.execute("UPDATE user SET password_hash = ? WHERE id = ?", (new_hash, user_id))
+    return {"message": "密码修改成功"}
+
+
 def create_invite_user(inviter_id: int) -> dict:
     """创建邀请用户（自动生成邮箱和密码），返回明文密码。"""
     with db_connection() as conn:
