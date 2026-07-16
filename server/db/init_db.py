@@ -101,6 +101,7 @@ def init(force: bool = False) -> None:
     try:
         init_schema(conn)
         init_tags(conn)
+        init_default_user(conn)
         print(f"[init_db] 数据库初始化完成：{DB_PATH}")
     finally:
         conn.close()
@@ -108,3 +109,23 @@ def init(force: bool = False) -> None:
 
 if __name__ == "__main__":
     init()
+
+
+def init_default_user(conn) -> None:
+    """创建默认用户（现有数据归属）。"""
+    import bcrypt
+
+    now = _now()
+    email = "1243177461@qq.com"
+    # 检查是否已存在
+    cur = conn.execute("SELECT id FROM user WHERE email = ?", (email,))
+    if cur.fetchone():
+        return
+    # 默认密码：mengchong2026
+    password_hash = bcrypt.hashpw("mengchong2026".encode("utf-8"), bcrypt.gensalt(10)).decode("utf-8")
+    conn.execute(
+        "INSERT INTO user (email, password_hash, created_at) VALUES (?, ?, ?)",
+        (email, password_hash, now),
+    )
+    conn.commit()
+    print(f"[init_db] 默认用户已创建：{email}")

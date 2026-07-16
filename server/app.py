@@ -50,8 +50,9 @@ def create_app() -> Flask:
     _ensure_db()
 
     # ---- 注册蓝图（API） ----
-    from server.routes import birds, breeding, tags, knowledge, photos, export
+    from server.routes import birds, breeding, tags, knowledge, photos, export, auth
 
+    app.register_blueprint(auth.bp, url_prefix=f"{API_PREFIX}/auth")
     app.register_blueprint(birds.bp, url_prefix=f"{API_PREFIX}/birds")
     app.register_blueprint(breeding.bp, url_prefix=f"{API_PREFIX}")
     app.register_blueprint(tags.bp, url_prefix=f"{API_PREFIX}/tags")

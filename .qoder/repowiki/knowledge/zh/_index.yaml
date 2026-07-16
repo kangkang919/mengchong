@@ -3,11 +3,11 @@ schema_version: 1
 locale: zh-CN
 branch: main
 nodes_managed: true
-exported_at: "2026-07-15T10:19:06Z"
+exported_at: "2026-07-15T10:52:17Z"
 modules:
     "":
-        dir_name: 萌宠档案全栈项目根目录
-        title: 萌宠档案全栈项目根目录
+        dir_name: 萌宠档案项目根目录
+        title: 萌宠档案项目根目录
         scope:
             - .gitignore
             - CLAUDE.md
@@ -91,8 +91,8 @@ modules:
         depends_on: []
         related_to: []
     client_pwa:
-        dir_name: 萌宠档案 PWA 客户端根目录
-        title: 萌宠档案 PWA 客户端根目录
+        dir_name: 萌宠档案 PWA 客户端
+        title: 萌宠档案 PWA 客户端
         scope:
             - client/
         source_files: []
@@ -102,8 +102,8 @@ modules:
         depends_on: []
         related_to: []
     client_pwa/app_shell:
-        dir_name: PWA 应用启动壳与运行时基础设施
-        title: PWA 应用启动壳与运行时基础设施
+        dir_name: PWA 应用壳与运行时入口
+        title: PWA 应用壳与运行时入口
         scope:
             - client/js/app.js
             - client/js/router.js
@@ -118,8 +118,8 @@ modules:
         depends_on: []
         related_to: []
     client_pwa/assets_and_styles:
-        dir_name: 全局样式与基础 UI 骨架（CSS 变量_字体_Reset）
-        title: 全局样式与基础 UI 骨架（CSS 变量/字体/Reset）
+        dir_name: 全局设计令牌与基础 UI 骨架（CSS）
+        title: 全局设计令牌与基础 UI 骨架（CSS）
         scope:
             - client/css/base.css
             - client/css/fonts.css

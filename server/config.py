@@ -72,3 +72,11 @@ LOCAL_UPLOAD_ROUTE = "/static/uploads"
 
 # Flask 密钥（仅用于会话/错误的非敏感用途，可来自环境变量）
 SECRET_KEY = _env("MC_SECRET_KEY", "mengchong-archive-dev-secret")
+
+# JWT 配置（用户认证）
+JWT_SECRET = _env("MC_JWT_SECRET", "mengchong-jwt-secret-change-in-production")
+JWT_ALGORITHM = "HS256"
+JWT_EXPIRE_DAYS = 7
+
+# 认证 Cookie 名称
+AUTH_COOKIE_NAME = "mc-token"

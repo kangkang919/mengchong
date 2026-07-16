@@ -1,0 +1,114 @@
+"""用户认证服务：注册、登录、邀请、JWT 令牌。"""
+from __future__ import annotations
+
+import os
+from datetime import datetime, timedelta, timezone
+
+import bcrypt
+import jwt
+
+from server.config import JWT_ALGORITHM, JWT_EXPIRE_DAYS, JWT_SECRET
+from server.services._db import db_connection, fetch_one, now_iso
+
+
+def _hash_password(password: str) -> str:
+    """bcrypt 哈希密码（salt rounds=10）。"""
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt(10)).decode("utf-8")
+
+
+def _verify_password(password: str, password_hash: str) -> bool:
+    """校验密码。"""
+    return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
+
+
+def _make_token(user_id: int) -> str:
+    """生成 JWT token（有效期 7 天）。"""
+    payload = {
+        "userId": user_id,
+        "exp": datetime.now(timezone.utc) + timedelta(days=JWT_EXPIRE_DAYS),
+        "iat": datetime.now(timezone.utc),
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+def _generate_password() -> str:
+    """生成 8 位随机密码。"""
+    return os.urandom(4).hex()
+
+
+def create_user(email: str, password: str) -> dict:
+    """创建用户，返回用户信息（不含密码哈希）。"""
+    email = email.strip().lower()
+    if not email or "@" not in email:
+        raise ValueError("邮箱格式不正确")
+    if len(password) < 6:
+        raise ValueError("密码至少 6 位")
+
+    with db_connection() as conn:
+        existing = fetch_one(conn, "SELECT id FROM user WHERE email = ?", (email,))
+        if existing:
+            raise ValueError("该邮箱已注册")
+
+        password_hash = _hash_password(password)
+        now = now_iso()
+        cur = conn.execute(
+            "INSERT INTO user (email, password_hash, created_at) VALUES (?, ?, ?)",
+            (email, password_hash, now),
+        )
+        return {"id": cur.lastrowid, "email": email, "created_at": now}
+
+
+def login(email: str, password: str) -> tuple[dict, str]:
+    """登录验证，返回 (用户信息, token)。"""
+    email = email.strip().lower()
+    with db_connection() as conn:
+        user = fetch_one(conn, "SELECT * FROM user WHERE email = ?", (email,))
+        if not user:
+            raise ValueError("邮箱或密码错误")
+        if not _verify_password(password, user["password_hash"]):
+            raise ValueError("邮箱或密码错误")
+
+    token = _make_token(user["id"])
+    return {"id": user["id"], "email": user["email"]}, token
+
+
+def get_user_by_id(user_id: int) -> dict | None:
+    """根据 ID 获取用户信息。"""
+    with db_connection() as conn:
+        return fetch_one(conn, "SELECT id, email, created_at FROM user WHERE id = ?", (user_id,))
+
+
+def create_invite_user(inviter_id: int) -> dict:
+    """创建邀请用户（自动生成邮箱和密码），返回明文密码。"""
+    with db_connection() as conn:
+        # 找到当前最大 guest 编号
+        row = fetch_one(
+            conn,
+            "SELECT email FROM user WHERE email LIKE 'guest%@mengchong.local' ORDER BY id DESC LIMIT 1",
+        )
+        next_num = 1
+        if row:
+            import re
+            m = re.search(r"guest(\d+)", row["email"])
+            if m:
+                next_num = int(m.group(1)) + 1
+
+        email = f"guest{next_num:02d}@mengchong.local"
+        password = _generate_password()
+        password_hash = _hash_password(password)
+        now = now_iso()
+
+        cur = conn.execute(
+            "INSERT INTO user (email, password_hash, created_at) VALUES (?, ?, ?)",
+            (email, password_hash, now),
+        )
+        return {"id": cur.lastrowid, "email": email, "password": password}
+
+
+def verify_token(token: str) -> int | None:
+    """验证 JWT token，返回 user_id 或 None。"""
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        return payload.get("userId")
+    except (jwt.ExpiredSignatureError, jwt.InvalidTokenError):
+        return None

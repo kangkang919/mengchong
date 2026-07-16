@@ -5,6 +5,15 @@
 --       业务层已通过 service 做级联处理；此处仅声明参照关系。
 -- ============================================================
 
+-- ============ User（用户） ============
+CREATE TABLE IF NOT EXISTS user (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  email         TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  created_at    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_user_email ON user(email);
+
 -- ============ Tag（标签） ============
 CREATE TABLE IF NOT EXISTS tag (
   id          TEXT PRIMARY KEY,

@@ -12,6 +12,14 @@
 - [breeding-detail.js](file://client/js/pages/breeding-detail.js)
 </cite>
 
+## 更新摘要
+**变更内容**   
+- 时间线操作按钮尺寸从28px增大到36px，提升触摸目标可访问性
+- SVG图标尺寸从14px放大到16px，增强视觉清晰度
+- 采用玻璃拟态样式(var(--glass-bg))和边框(var(--glass-border))设计
+- 按钮间距从6px优化到10px，改善操作区域布局
+- 新增无障碍标签(aria-label)支持屏幕阅读器
+
 ## 目录
 1. [简介](#简介)
 2. [项目结构](#项目结构)
@@ -25,7 +33,7 @@
 10. [附录：使用与扩展示例](#附录使用与扩展示例)
 
 ## 简介
-本文件面向前端开发者，系统化梳理“Card卡片组件”的设计模式与实现原理，覆盖以下四类卡片：
+本文件面向前端开发者，系统化梳理"Card卡片组件"的设计模式与实现原理，覆盖以下四类卡片：
 - birdCard 鸟只卡片
 - knowledgeCard 知识卡片
 - pairCard 配对卡片（繁殖列表）
@@ -67,7 +75,7 @@ CJS --> CSS
 CSS --> VAR
 ```
 
-图示来源
+**图示来源**
 - [card.js:1-137](file://client/js/components/card.js#L1-L137)
 - [home.js:100-106](file://client/js/pages/home.js#L100-L106)
 - [knowledge.js:96-100](file://client/js/pages/knowledge.js#L96-L100)
@@ -77,7 +85,7 @@ CSS --> VAR
 - [components.css:8-82](file://client/css/components.css#L8-L82)
 - [variables.css:31-57](file://client/css/variables.css#L31-L57)
 
-章节来源
+**章节来源**
 - [card.js:1-137](file://client/js/components/card.js#L1-L137)
 - [components.css:8-82](file://client/css/components.css#L8-L82)
 - [variables.css:31-57](file://client/css/variables.css#L31-L57)
@@ -98,8 +106,9 @@ Card 模块以工厂函数形式暴露四个渲染器：
 - 头像优先使用缩略图接口，无头像时回退到性别默认图
 - 标签采用语义化 class 命名，便于样式控制
 - 事件通过回调函数注入，保持组件解耦
+- **版本55.1更新**：时间线操作按钮采用玻璃拟态设计，提升触摸体验和无障碍支持
 
-章节来源
+**章节来源**
 - [card.js:5-134](file://client/js/components/card.js#L5-L134)
 
 ## 架构总览
@@ -123,7 +132,7 @@ Card-->>Page : 点击触发回调
 Page->>Router : 导航到详情页
 ```
 
-图示来源
+**图示来源**
 - [home.js:100-106](file://client/js/pages/home.js#L100-L106)
 - [knowledge.js:96-100](file://client/js/pages/knowledge.js#L96-L100)
 - [breeding.js:31-39](file://client/js/pages/breeding.js#L31-L39)
@@ -160,12 +169,12 @@ AddListener --> ReturnNode["返回 DOM 节点"]
 Skip --> ReturnNode
 ```
 
-图示来源
+**图示来源**
 - [card.js:18-44](file://client/js/components/card.js#L18-L44)
 - [components.css:24-34](file://client/css/components.css#L24-L34)
 - [components.css:61-81](file://client/css/components.css#L61-L81)
 
-章节来源
+**章节来源**
 - [card.js:18-44](file://client/js/components/card.js#L18-L44)
 - [components.css:24-34](file://client/css/components.css#L24-L34)
 - [components.css:61-81](file://client/css/components.css#L61-L81)
@@ -197,11 +206,11 @@ AddListener --> ReturnNode["返回 DOM 节点"]
 Skip --> ReturnNode
 ```
 
-图示来源
+**图示来源**
 - [card.js:46-61](file://client/js/components/card.js#L46-L61)
 - [components.css:47-51](file://client/css/components.css#L47-L51)
 
-章节来源
+**章节来源**
 - [card.js:46-61](file://client/js/components/card.js#L46-L61)
 - [components.css:47-51](file://client/css/components.css#L47-L51)
 
@@ -212,7 +221,7 @@ Skip --> ReturnNode
 
 数据绑定
 - 父/母鸟头像：优先使用 avatarPhotoId 缩略图，否则按性别选择默认图
-- 统计标签：eventCount 显示“窝数”，totalHatch 显示“出壳数”
+- 统计标签：eventCount 显示"窝数"，totalHatch 显示"出壳数"
 
 事件处理
 - 点击 .pair-body 区域触发 onClick(pair)
@@ -234,14 +243,14 @@ AddListener --> ReturnNode["返回 DOM 节点"]
 Skip --> ReturnNode
 ```
 
-图示来源
+**图示来源**
 - [card.js:63-88](file://client/js/components/card.js#L63-L88)
-- [components.css:53-58](file://client/css/components.css#L53-L58)
+- [components.css:53-58](file://client/css/components.css#L53-58)
 - [components.css:61-81](file://client/css/components.css#L61-L81)
 
-章节来源
+**章节来源**
 - [card.js:63-88](file://client/js/components/card.js#L63-L88)
-- [components.css:53-58](file://client/css/components.css#L53-L58)
+- [components.css:53-58](file://client/css/components.css#L53-58)
 - [components.css:61-81](file://client/css/components.css#L61-L81)
 
 ### stageItem 阶段时间线项
@@ -250,7 +259,7 @@ Skip --> ReturnNode
 - 根据阶段类型动态设置标签颜色与圆点颜色
 
 数据绑定
-- tagId 映射到 tagName（由页面传入），未找到时使用“阶段”
+- tagId 映射到 tagName（由页面传入），未找到时使用"阶段"
 - 条件渲染：content、eggCount、hatchCount
 
 事件处理
@@ -259,6 +268,13 @@ Skip --> ReturnNode
 样式映射
 - 阶段类型颜色：t-stage-egg/incubate/hatch/bedding/peek/leave/independent
 - 圆点颜色：colorMap 中定义
+
+**版本55.1视觉改进**
+- **按钮尺寸升级**：操作按钮从28px增大到36px，显著提升触摸目标的可访问性
+- **图标缩放优化**：SVG图标从14px放大到16px，增强视觉清晰度和识别度
+- **玻璃拟态设计**：采用var(--glass-bg)背景色和var(--glass-border)边框，营造现代感视觉效果
+- **间距优化**：按钮间距从6px调整到10px，提供更好的操作区域划分
+- **无障碍支持**：新增aria-label属性，支持屏幕阅读器辅助功能
 
 ```mermaid
 flowchart TD
@@ -271,11 +287,11 @@ AppendExtra --> ReturnNode["返回 DOM 节点"]
 SkipExtra --> ReturnNode
 ```
 
-图示来源
+**图示来源**
 - [card.js:90-127](file://client/js/components/card.js#L90-L127)
 - [components.css:67-75](file://client/css/components.css#L67-L75)
 
-章节来源
+**章节来源**
 - [card.js:90-127](file://client/js/components/card.js#L90-L127)
 - [components.css:67-75](file://client/css/components.css#L67-L75)
 
@@ -297,7 +313,7 @@ Card --> CSS["components.css"]
 CSS --> Var["variables.css"]
 ```
 
-图示来源
+**图示来源**
 - [home.js:100-106](file://client/js/pages/home.js#L100-L106)
 - [knowledge.js:96-100](file://client/js/pages/knowledge.js#L96-L100)
 - [breeding.js:31-39](file://client/js/pages/breeding.js#L31-L39)
@@ -307,7 +323,7 @@ CSS --> Var["variables.css"]
 - [components.css:8-82](file://client/css/components.css#L8-L82)
 - [variables.css:31-57](file://client/css/variables.css#L31-L57)
 
-章节来源
+**章节来源**
 - [card.js:129-131](file://client/js/components/card.js#L129-L131)
 - [components.css:8-82](file://client/css/components.css#L8-L82)
 - [variables.css:31-57](file://client/css/variables.css#L31-L57)
@@ -318,8 +334,7 @@ CSS --> Var["variables.css"]
 - 图片加载：使用缩略图接口降低首屏带宽压力
 - 防抖搜索：输入框使用 setTimeout 防抖，避免频繁请求
 - 事件委托：对于复杂列表可考虑事件委托以减少监听器数量（当前实现为每个卡片单独绑定，适合中小规模数据）
-
-[本节为通用指导，无需特定文件引用]
+- **版本55.1优化**：增大的触摸目标减少了误触概率，提升了移动端用户体验
 
 ## 故障排查指南
 常见问题与定位要点
@@ -327,8 +342,9 @@ CSS --> Var["variables.css"]
 - 标签颜色异常：核对 sex/status/tagId 值是否在映射范围内，确认对应 class 已应用
 - 点击无效：确认 onClick 回调是否传入，以及页面层是否正确注册路由跳转
 - 文本乱码或脚本注入：确认所有用户输入均经过 esc 转义
+- **时间线按钮问题**：检查tl-edit-btn和tl-del-btn的事件绑定是否正确，确认玻璃拟态样式变量是否正常加载
 
-章节来源
+**章节来源**
 - [card.js:9-16](file://client/js/components/card.js#L9-L16)
 - [card.js:129-131](file://client/js/components/card.js#L129-L131)
 - [home.js:100-106](file://client/js/pages/home.js#L100-L106)
@@ -336,9 +352,7 @@ CSS --> Var["variables.css"]
 - [breeding.js:31-39](file://client/js/pages/breeding.js#L31-L39)
 
 ## 结论
-Card 组件以轻量工厂函数为核心，结合语义化 class 与 CSS 变量，实现了高内聚、低耦合的卡片渲染体系。通过统一的 esc 转义保障安全性，配合页面层的异步加载与交互逻辑，形成清晰的数据流与事件流。建议在大数据量场景下引入虚拟滚动或分页，并对事件绑定采用事件委托进一步优化性能。
-
-[本节为总结，无需特定文件引用]
+Card 组件以轻量工厂函数为核心，结合语义化 class 与 CSS 变量，实现了高内聚、低耦合的卡片渲染体系。通过统一的 esc 转义保障安全性，配合页面层的异步加载与交互逻辑，形成清晰的数据流与事件流。**版本55.1的视觉改进显著提升了时间线操作按钮的可访问性和用户体验**，包括增大的触摸目标、优化的图标尺寸、现代化的玻璃拟态设计以及完善的无障碍支持。建议在大数据量场景下引入虚拟滚动或分页，并对事件绑定采用事件委托进一步优化性能。
 
 ## 附录：使用与扩展示例
 
@@ -372,8 +386,13 @@ Card 组件以轻量工厂函数为核心，结合语义化 class 与 CSS 变量
 - 安全加固
   - 对所有用户输入使用 esc 转义后再插入 DOM
   - 避免使用 innerHTML 直接拼接不可信字符串，必要时改用文本节点
+- **版本55.1扩展指南**
+  - 如需修改时间线操作按钮样式，建议使用var(--glass-bg)和var(--glass-border)变量保持一致的玻璃拟态风格
+  - 按钮尺寸应保持在36px以上以确保良好的触摸体验
+  - SVG图标尺寸建议维持在16px以保证清晰的视觉效果
+  - 务必保留aria-label属性以维持无障碍访问支持
 
-章节来源
+**章节来源**
 - [card.js:5-134](file://client/js/components/card.js#L5-L134)
 - [components.css:61-81](file://client/css/components.css#L61-L81)
 - [variables.css:31-57](file://client/css/variables.css#L31-L57)
