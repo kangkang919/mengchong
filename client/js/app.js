@@ -154,8 +154,14 @@ window.checkAuth = checkAuth;
 
     // 路由守卫：未登录时拦截所有非 /login 路由
     Router.setBeforeEach(async (path, query) => {
-      // 登录页无需认证
-      if (path === '/login') return true;
+      // 登录页无需认证，隐藏底部导航
+      const bottomNav = document.getElementById('bottomNav');
+      if (path === '/login') {
+        if (bottomNav) bottomNav.style.display = 'none';
+        return true;
+      }
+      // 业务页面显示底部导航
+      if (bottomNav) bottomNav.style.display = '';
       // 检查登录状态
       const ok = await checkAuth();
       if (!ok) {
