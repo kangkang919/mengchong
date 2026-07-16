@@ -81,3 +81,4 @@ const LoginPage = (() => {
 })();
 
 window.LoginPage = LoginPage;
+export { LoginPage };
