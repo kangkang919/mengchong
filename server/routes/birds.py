@@ -5,11 +5,13 @@ from flask import Blueprint, request
 
 from server.lib.response import error_response, not_found, success
 from server.services import bird_service
+from server.services.auth_middleware import auth_required
 
 bp = Blueprint("birds", __name__)
 
 
 @bp.route("", methods=["GET"])
+@auth_required
 def list_birds():
     status = request.args.get("status")
     breed_tag_id = request.args.get("breedTagId")
@@ -19,6 +21,7 @@ def list_birds():
 
 
 @bp.route("/<bird_id>", methods=["GET"])
+@auth_required
 def get_bird(bird_id: str):
     b = bird_service.get_bird(bird_id)
     if not b:
@@ -27,6 +30,7 @@ def get_bird(bird_id: str):
 
 
 @bp.route("", methods=["POST"])
+@auth_required
 def create_bird():
     payload = request.get_json(silent=True) or {}
     if not payload.get("name"):
@@ -39,6 +43,7 @@ def create_bird():
 
 
 @bp.route("/<bird_id>", methods=["PUT"])
+@auth_required
 def update_bird(bird_id: str):
     payload = request.get_json(silent=True) or {}
     try:
@@ -49,6 +54,7 @@ def update_bird(bird_id: str):
 
 
 @bp.route("/<bird_id>", methods=["DELETE"])
+@auth_required
 def delete_bird(bird_id: str):
     try:
         return success(bird_service.delete_bird(bird_id))

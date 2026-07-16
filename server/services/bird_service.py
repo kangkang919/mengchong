@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import uuid
 
-from server.services._db import db_connection, fetch_all, fetch_one, now_iso
+from server.services._db import current_user_id, db_connection, fetch_all, fetch_one, now_iso
 
 
 def _gen_id() -> str:
@@ -34,12 +34,13 @@ def _assert_no_descendant_cycle(conn, ancestor_id: str, forbidden_id: str) -> No
 
 
 def list_birds(status: str = None, breed_tag_id: str = None, search: str = None) -> list[dict]:
+    user_id = current_user_id()
     with db_connection() as conn:
         sql = """SELECT b.*, t.name as breed_tag_name
                  FROM bird b
                  LEFT JOIN tag t ON b.breed_tag_id = t.id
-                 WHERE 1=1"""
-        params = []
+                 WHERE b.user_id=?"""
+        params = [user_id]
         if status and status != "all":
             sql += " AND b.status=?"
             params.append(status)
@@ -65,8 +66,9 @@ def _bird_view_with_breed(conn, b: dict) -> dict:
 
 
 def get_bird(bird_id: str) -> dict | None:
+    user_id = current_user_id()
     with db_connection() as conn:
-        b = fetch_one(conn, "SELECT * FROM bird WHERE id=?", (bird_id,))
+        b = fetch_one(conn, "SELECT * FROM bird WHERE id=? AND user_id=?", (bird_id, user_id))
         if not b:
             return None
         return _bird_detail(conn, b)
@@ -74,13 +76,14 @@ def get_bird(bird_id: str) -> dict | None:
 
 def create_bird(payload: dict) -> dict:
     with db_connection() as conn:
+        user_id = current_user_id()
         father_bird_id = payload.get("fatherBirdId")
         mother_bird_id = payload.get("motherBirdId")
         _check_cyclic(conn, None, father_bird_id, mother_bird_id)
-        # E7: 脚环号唯一性检查
+        # E7: 脚环号唯一性检查（仅当前用户范围内）
         ring_id = payload.get("ringId")
         if ring_id:
-            existing = fetch_one(conn, "SELECT id FROM bird WHERE ring_id=?", (ring_id,))
+            existing = fetch_one(conn, "SELECT id FROM bird WHERE ring_id=? AND user_id=?", (ring_id, user_id))
             if existing:
                 raise ValueError("该脚环号已被使用")
         bird_id = _gen_id()
@@ -91,8 +94,8 @@ def create_bird(payload: dict) -> dict:
                 birth_year, birth_month, birth_day, avatar_photo_id, source, notes, status,
                 transfer_type, transfer_note, death_date, death_cause, death_note,
                 father_type, father_bird_id, father_text, mother_type, mother_bird_id, mother_text,
-                created_at, updated_at
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                user_id, created_at, updated_at
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 bird_id, payload.get("name"), payload.get("sex", "unknown"),
                 payload.get("breedTagId"), payload.get("genotypeTagId"), payload.get("ringId"),
@@ -104,7 +107,7 @@ def create_bird(payload: dict) -> dict:
                 payload.get("deathDate"), payload.get("deathCause"), payload.get("deathNote"),
                 payload.get("fatherType"), father_bird_id, payload.get("fatherText"),
                 payload.get("motherType"), mother_bird_id, payload.get("motherText"),
-                ts, ts,
+                user_id, ts, ts,
             ),
         )
         # 关联照片
@@ -113,8 +116,9 @@ def create_bird(payload: dict) -> dict:
 
 
 def update_bird(bird_id: str, payload: dict) -> dict:
+    user_id = current_user_id()
     with db_connection() as conn:
-        b = fetch_one(conn, "SELECT * FROM bird WHERE id=?", (bird_id,))
+        b = fetch_one(conn, "SELECT * FROM bird WHERE id=? AND user_id=?", (bird_id, user_id))
         if not b:
             raise ValueError("鸟只不存在")
         father_bird_id = payload.get("fatherBirdId") or None
@@ -124,10 +128,10 @@ def update_bird(bird_id: str, payload: dict) -> dict:
         old_mother = b["mother_bird_id"] or None
         if father_bird_id != old_father or mother_bird_id != old_mother:
             _check_cyclic(conn, bird_id, father_bird_id, mother_bird_id)
-        # E7: 脚环号唯一性检查（排除自身）
+        # E7: 脚环号唯一性检查（排除自身，仅当前用户范围内）
         ring_id = payload.get("ringId", b["ring_id"])
         if ring_id:
-            existing = fetch_one(conn, "SELECT id FROM bird WHERE ring_id=? AND id!=?", (ring_id, bird_id))
+            existing = fetch_one(conn, "SELECT id FROM bird WHERE ring_id=? AND id!=? AND user_id=?", (ring_id, bird_id, user_id))
             if existing:
                 raise ValueError("该脚环号已被使用")
         conn.execute(
@@ -158,8 +162,9 @@ def update_bird(bird_id: str, payload: dict) -> dict:
 
 
 def delete_bird(bird_id: str) -> dict:
+    user_id = current_user_id()
     with db_connection() as conn:
-        b = fetch_one(conn, "SELECT * FROM bird WHERE id=?", (bird_id,))
+        b = fetch_one(conn, "SELECT * FROM bird WHERE id=? AND user_id=?", (bird_id, user_id))
         if not b:
             raise ValueError("鸟只不存在")
         # 统计关联：作为亲鸟的繁殖事件、作为后代的引用、照片

@@ -5,18 +5,19 @@ import json
 
 from server.config import SIGNED_URL_EXPIRES
 from server.lib.oss_client import get_access_url
-from server.services._db import db_connection, fetch_all, fetch_one
+from server.services._db import current_user_id, db_connection, fetch_all, fetch_one
 
 
 def export_all() -> dict:
     """导出全量数据 JSON（含所有实体 + 照片 URL）。"""
+    user_id = current_user_id()
     with db_connection() as conn:
-        birds = fetch_all(conn, "SELECT * FROM bird ORDER BY created_at DESC")
-        tags = fetch_all(conn, "SELECT * FROM tag ORDER BY category")
-        events = fetch_all(conn, "SELECT * FROM breeding_event ORDER BY start_date DESC")
-        stages = fetch_all(conn, "SELECT * FROM breeding_stage ORDER BY date ASC")
-        knowledge = fetch_all(conn, "SELECT * FROM knowledge_entry ORDER BY created_at DESC")
-        photos = fetch_all(conn, "SELECT * FROM photo")
+        birds = fetch_all(conn, "SELECT * FROM bird WHERE user_id=? ORDER BY created_at DESC", (user_id,))
+        tags = fetch_all(conn, "SELECT * FROM tag WHERE is_preset=1 OR user_id=? ORDER BY category", (user_id,))
+        events = fetch_all(conn, "SELECT * FROM breeding_event WHERE user_id=? ORDER BY start_date DESC", (user_id,))
+        stages = fetch_all(conn, "SELECT bs.* FROM breeding_stage bs JOIN breeding_event be ON bs.breeding_event_id=be.id WHERE be.user_id=? ORDER BY bs.date ASC", (user_id,))
+        knowledge = fetch_all(conn, "SELECT * FROM knowledge_entry WHERE user_id=? ORDER BY created_at DESC", (user_id,))
+        photos = fetch_all(conn, "SELECT * FROM photo WHERE user_id=?", (user_id,))
 
         photo_list = []
         for p in photos:

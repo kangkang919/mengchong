@@ -8,15 +8,17 @@ knowledge_entry.category_tag_id。
 from __future__ import annotations
 
 from server.config import RESERVED_UNKNOWN_TAG_ID
-from server.services._db import db_connection, fetch_all, fetch_one, now_iso
+from server.services._db import current_user_id, db_connection, fetch_all, fetch_one, now_iso
 
 
 def list_tags(category: str = None) -> list[dict]:
+    user_id = current_user_id()
     with db_connection() as conn:
+        # 预设标签全局可见 + 当前用户的自定义标签
         if category:
-            rows = fetch_all(conn, "SELECT * FROM tag WHERE category=? ORDER BY is_preset DESC, name ASC", (category,))
+            rows = fetch_all(conn, "SELECT * FROM tag WHERE category=? AND (is_preset=1 OR user_id=?) ORDER BY is_preset DESC, name ASC", (category, user_id))
         else:
-            rows = fetch_all(conn, "SELECT * FROM tag ORDER BY category, is_preset DESC, name ASC")
+            rows = fetch_all(conn, "SELECT * FROM tag WHERE is_preset=1 OR user_id=? ORDER BY category, is_preset DESC, name ASC", (user_id,))
         for r in rows:
             r["refCount"] = _count_refs(conn, r["id"], r["category"])
         return rows
@@ -28,26 +30,28 @@ def get_tag(tag_id: str) -> dict | None:
 
 
 def create_tag(name: str, category: str, max_chars: int) -> dict:
+    user_id = current_user_id()
     name = (name or "").strip()
     if not name:
         raise ValueError("标签名不能为空")
     if len(name) > max_chars:
         raise ValueError(f"标签名不能超过 {max_chars} 字")
     with db_connection() as conn:
-        # 同类型同名去重
-        existing = fetch_one(conn, "SELECT * FROM tag WHERE category=? AND name=?", (category, name))
+        # 同类型同名去重（仅当前用户范围内）
+        existing = fetch_one(conn, "SELECT * FROM tag WHERE category=? AND name=? AND (is_preset=1 OR user_id=?)", (category, name, user_id))
         if existing:
             return existing
         tag_id = f"tag_{category}_{abs(hash(name)):x}_{now_iso().replace(':','').replace('-','')}"
         ts = now_iso()
         conn.execute(
-            "INSERT INTO tag (id,name,category,is_preset,max_chars,created_at,updated_at) VALUES (?,?,?,0,?,?,?)",
-            (tag_id, name, category, max_chars, ts, ts),
+            "INSERT INTO tag (id,name,category,is_preset,max_chars,user_id,created_at,updated_at) VALUES (?,?,?,0,?,?,?,?)",
+            (tag_id, name, category, max_chars, user_id, ts, ts),
         )
         return fetch_one(conn, "SELECT * FROM tag WHERE id=?", (tag_id,))
 
 
 def rename_tag(tag_id: str, new_name: str) -> dict:
+    user_id = current_user_id()
     new_name = (new_name or "").strip()
     if not new_name:
         raise ValueError("标签名不能为空")
@@ -55,6 +59,9 @@ def rename_tag(tag_id: str, new_name: str) -> dict:
         tag = fetch_one(conn, "SELECT * FROM tag WHERE id=?", (tag_id,))
         if not tag:
             raise ValueError("标签不存在")
+        # 预设标签全局可改名，自定义标签仅所有者可改
+        if not tag.get("is_preset") and tag.get("user_id") != user_id:
+            raise ValueError("无权修改此标签")
         if len(new_name) > tag["max_chars"]:
             raise ValueError(f"标签名不能超过 {tag['max_chars']} 字")
         # E18: 同类型下标签名唯一（排除自身）
@@ -67,6 +74,7 @@ def rename_tag(tag_id: str, new_name: str) -> dict:
 
 
 def delete_tag(tag_id: str, confirm: bool = False) -> dict:
+    user_id = current_user_id()
     with db_connection() as conn:
         tag = fetch_one(conn, "SELECT * FROM tag WHERE id=?", (tag_id,))
         if not tag:
@@ -74,6 +82,9 @@ def delete_tag(tag_id: str, confirm: bool = False) -> dict:
         # E17: 预设标签不可删除
         if tag.get("is_preset"):
             raise ValueError("预设标签不可删除，但可以改名")
+        # 自定义标签仅所有者可删除
+        if tag.get("user_id") != user_id:
+            raise ValueError("无权删除此标签")
         ref = _count_refs(conn, tag_id, tag["category"])
         if ref > 0 and not confirm:
             return {"needConfirm": True, "refCount": ref}

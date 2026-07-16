@@ -12,7 +12,7 @@ from pathlib import PurePath
 from server.config import SIGNED_URL_EXPIRES
 from server.lib.image_utils import compress_image, crop_square, get_size, make_thumbnail
 from server.lib.oss_client import delete_object, gen_key, get_access_url, put_object
-from server.services._db import db_connection, fetch_one, now_iso
+from server.services._db import current_user_id, db_connection, fetch_one, now_iso
 
 
 def _ext_from_filename(filename: str) -> str:
@@ -21,6 +21,7 @@ def _ext_from_filename(filename: str) -> str:
 
 def upload_files(files: list) -> list[dict]:
     """files: werkzeug FileStorage 列表。返回 Photo 对象列表。"""
+    user_id = current_user_id()
     results = []
     written_keys = []  # 用于回滚
     try:
@@ -46,9 +47,9 @@ def upload_files(files: list) -> list[dict]:
                 photo_id = f"photo_{uuid.uuid4().hex}"
                 ts = now_iso()
                 conn.execute(
-                    """INSERT INTO photo (id, oss_key, thumbnail_key, original_size, width, height, is_avatar, cropped_key, created_at, updated_at)
-                       VALUES (?,?,?,?,?,?,0,NULL,?,?)""",
-                    (photo_id, orig_key, thumb_key, len(compressed), w, h, ts, ts),
+                    """INSERT INTO photo (id, oss_key, thumbnail_key, original_size, width, height, is_avatar, cropped_key, user_id, created_at, updated_at)
+                       VALUES (?,?,?,?,?,?,0,NULL,?,?,?)""",
+                    (photo_id, orig_key, thumb_key, len(compressed), w, h, user_id, ts, ts),
                 )
                 results.append(_photo_view(conn, photo_id))
         return results
@@ -64,6 +65,7 @@ def upload_files(files: list) -> list[dict]:
 
 def upload_avatar(file, crop_box: dict | None) -> dict:
     """上传并裁切头像（cropped_key 存正方形头像）。"""
+    user_id = current_user_id()
     ext = _ext_from_filename(file.filename)
     raw = file.read()
     # 压缩原图（WebP，最大 1080px，质量 85%）
@@ -85,9 +87,9 @@ def upload_avatar(file, crop_box: dict | None) -> dict:
         ts = now_iso()
         w, h = get_size(compressed)
         conn.execute(
-            """INSERT INTO photo (id, oss_key, thumbnail_key, original_size, width, height, is_avatar, cropped_key, created_at, updated_at)
-               VALUES (?,?,?,?,?,?,1,?,?,?)""",
-            (photo_id, orig_key, thumb_key, len(compressed), w, h, cropped_key, ts, ts),
+            """INSERT INTO photo (id, oss_key, thumbnail_key, original_size, width, height, is_avatar, cropped_key, user_id, created_at, updated_at)
+               VALUES (?,?,?,?,?,?,1,?,?,?,?)""",
+            (photo_id, orig_key, thumb_key, len(compressed), w, h, cropped_key, user_id, ts, ts),
         )
         return _photo_view(conn, photo_id)
 
@@ -114,8 +116,9 @@ def get_thumb_url(photo_id: str) -> str | None:
 
 
 def delete_photo(photo_id: str) -> dict:
+    user_id = current_user_id()
     with db_connection() as conn:
-        p = fetch_one(conn, "SELECT * FROM photo WHERE id=?", (photo_id,))
+        p = fetch_one(conn, "SELECT * FROM photo WHERE id=? AND user_id=?", (photo_id, user_id))
         if not p:
             raise ValueError("照片不存在")
         keys = [p["oss_key"], p["thumbnail_key"]]

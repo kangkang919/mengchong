@@ -5,11 +5,13 @@ from flask import Blueprint, request
 
 from server.lib.response import error_response, not_found, success
 from server.services import knowledge_service
+from server.services.auth_middleware import auth_required
 
 bp = Blueprint("knowledge", __name__)
 
 
 @bp.route("", methods=["GET"])
+@auth_required
 def list_knowledge():
     category_tag_id = request.args.get("categoryTagId")
     search = request.args.get("search")
@@ -17,6 +19,7 @@ def list_knowledge():
 
 
 @bp.route("/<kb_id>", methods=["GET"])
+@auth_required
 def get_knowledge(kb_id: str):
     k = knowledge_service.get_knowledge(kb_id)
     if not k:
@@ -25,6 +28,7 @@ def get_knowledge(kb_id: str):
 
 
 @bp.route("", methods=["POST"])
+@auth_required
 def create_knowledge():
     payload = request.get_json(silent=True) or {}
     if not payload.get("title"):
@@ -36,6 +40,7 @@ def create_knowledge():
 
 
 @bp.route("/<kb_id>", methods=["PUT"])
+@auth_required
 def update_knowledge(kb_id: str):
     payload = request.get_json(silent=True) or {}
     try:
@@ -45,5 +50,6 @@ def update_knowledge(kb_id: str):
 
 
 @bp.route("/<kb_id>", methods=["DELETE"])
+@auth_required
 def delete_knowledge(kb_id: str):
     return success(knowledge_service.delete_knowledge(kb_id))

@@ -8,11 +8,13 @@ from flask import Blueprint, Response, request
 
 from server.lib.response import error_response, not_found, success
 from server.services import export_service
+from server.services.auth_middleware import auth_required
 
 bp = Blueprint("export", __name__)
 
 
 @bp.route("/export", methods=["GET"])
+@auth_required
 def export_all():
     data = export_service.export_all()
     body = json.dumps(data, ensure_ascii=False, indent=2)
@@ -25,6 +27,7 @@ def export_all():
 
 
 @bp.route("/reports/bird/<bird_id>", methods=["GET"])
+@auth_required
 def report(bird_id: str):
     data = export_service.aggregate_report(bird_id)
     if not data:

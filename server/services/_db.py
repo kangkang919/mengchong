@@ -6,7 +6,17 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
+from flask import g
+
 from server.config import DB_PATH
+
+
+def current_user_id() -> int:
+    """从 Flask g 对象获取当前登录用户 ID。由 auth_required 中间件注入。"""
+    uid = getattr(g, "user_id", None)
+    if uid is None:
+        raise RuntimeError("未登录：current_user_id() 需要在 @auth_required 路由中调用")
+    return uid
 
 
 def now_iso() -> str:

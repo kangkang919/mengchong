@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import uuid
 
-from server.services._db import db_connection, fetch_all, fetch_one, now_iso
+from server.services._db import current_user_id, db_connection, fetch_all, fetch_one, now_iso
 
 
 def _gen_id() -> str:
@@ -11,9 +11,10 @@ def _gen_id() -> str:
 
 
 def list_knowledge(category_tag_id: str = None, search: str = None) -> list[dict]:
+    user_id = current_user_id()
     with db_connection() as conn:
-        sql = "SELECT * FROM knowledge_entry WHERE 1=1"
-        params = []
+        sql = "SELECT * FROM knowledge_entry WHERE user_id=?"
+        params = [user_id]
         if category_tag_id:
             sql += " AND category_tag_id=?"
             params.append(category_tag_id)
@@ -27,8 +28,9 @@ def list_knowledge(category_tag_id: str = None, search: str = None) -> list[dict
 
 
 def get_knowledge(kb_id: str) -> dict | None:
+    user_id = current_user_id()
     with db_connection() as conn:
-        k = fetch_one(conn, "SELECT * FROM knowledge_entry WHERE id=?", (kb_id,))
+        k = fetch_one(conn, "SELECT * FROM knowledge_entry WHERE id=? AND user_id=?", (kb_id, user_id))
         if not k:
             return None
         photos = fetch_all(conn, "SELECT photo_id FROM knowledge_photo WHERE knowledge_entry_id=?", (kb_id,))
@@ -38,12 +40,13 @@ def get_knowledge(kb_id: str) -> dict | None:
 
 
 def create_knowledge(payload: dict) -> dict:
+    user_id = current_user_id()
     with db_connection() as conn:
         kb_id = _gen_id()
         ts = now_iso()
         conn.execute(
-            "INSERT INTO knowledge_entry (id, title, category_tag_id, content, source_url, created_at, updated_at) VALUES (?,?,?,?,?,?,?)",
-            (kb_id, payload.get("title"), payload.get("categoryTagId"), payload.get("content"), payload.get("sourceUrl"), ts, ts),
+            "INSERT INTO knowledge_entry (id, title, category_tag_id, content, source_url, user_id, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)",
+            (kb_id, payload.get("title"), payload.get("categoryTagId"), payload.get("content"), payload.get("sourceUrl"), user_id, ts, ts),
         )
         for pid in (payload.get("photoIds") or []):
             conn.execute("INSERT OR IGNORE INTO knowledge_photo (knowledge_entry_id, photo_id) VALUES (?,?)", (kb_id, pid))
@@ -52,8 +55,9 @@ def create_knowledge(payload: dict) -> dict:
 
 
 def update_knowledge(kb_id: str, payload: dict) -> dict:
+    user_id = current_user_id()
     with db_connection() as conn:
-        k = fetch_one(conn, "SELECT id FROM knowledge_entry WHERE id=?", (kb_id,))
+        k = fetch_one(conn, "SELECT id FROM knowledge_entry WHERE id=? AND user_id=?", (kb_id, user_id))
         if not k:
             raise ValueError("知识条目不存在")
         conn.execute(
@@ -68,7 +72,12 @@ def update_knowledge(kb_id: str, payload: dict) -> dict:
 
 
 def delete_knowledge(kb_id: str) -> dict:
+    user_id = current_user_id()
     with db_connection() as conn:
+        # 验证属于当前用户
+        k = fetch_one(conn, "SELECT id FROM knowledge_entry WHERE id=? AND user_id=?", (kb_id, user_id))
+        if not k:
+            raise ValueError("知识条目不存在")
         conn.execute("DELETE FROM knowledge_photo WHERE knowledge_entry_id=?", (kb_id,))
         conn.execute("DELETE FROM knowledge_entry WHERE id=?", (kb_id,))
         return {"deleted": True}

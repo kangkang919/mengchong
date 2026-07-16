@@ -10,6 +10,7 @@ from flask import Blueprint, Response, request, send_file
 from server.lib.oss_client import is_oss_ref, get_object
 from server.lib.response import error_response, not_found, success
 from server.services import photo_service
+from server.services.auth_middleware import auth_required
 
 bp = Blueprint("photos", __name__)
 
@@ -50,6 +51,7 @@ def _get_cached_or_download(key: str) -> bytes:
 
 
 @bp.route("/upload", methods=["POST"])
+@auth_required
 def upload():
     files = request.files.getlist("files")
     if not files:
@@ -64,6 +66,7 @@ def upload():
 
 
 @bp.route("/<photo_id>", methods=["GET"])
+@auth_required
 def photo_info(photo_id: str):
     p = photo_service.get_photo(photo_id)
     if not p:
@@ -72,6 +75,7 @@ def photo_info(photo_id: str):
 
 
 @bp.route("/<photo_id>/full", methods=["GET"])
+@auth_required
 def photo_full(photo_id: str):
     p = photo_service.get_photo(photo_id)
     if not p:
@@ -88,6 +92,7 @@ def photo_full(photo_id: str):
 
 
 @bp.route("/<photo_id>/thumb", methods=["GET"])
+@auth_required
 def photo_thumb(photo_id: str):
     p = photo_service.get_photo(photo_id)
     if not p:
@@ -104,6 +109,7 @@ def photo_thumb(photo_id: str):
 
 
 @bp.route("/<photo_id>", methods=["DELETE"])
+@auth_required
 def delete_photo(photo_id: str):
     try:
         return success(photo_service.delete_photo(photo_id))
