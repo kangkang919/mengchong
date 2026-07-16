@@ -448,7 +448,8 @@
 .login-logo {
   width: 72px; height: 72px; border-radius: 18px;
   box-shadow: 0 6px 20px rgba(20,60,100,0.2);
-  margin-bottom: 12px;
+  margin: 0 auto 12px;
+  display: block;
 }
 .login-title {
   font-family: 'Noto Sans SC', serif; font-size: 22px; font-weight: 700;
