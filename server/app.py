@@ -32,9 +32,22 @@ from server.lib.response import error_response
 
 def _ensure_db() -> None:
     from pathlib import Path
+    from server.db.init_db import init_schema, init_tags, init_default_user
 
-    if not Path(DB_PATH).exists():
+    db_file = Path(DB_PATH)
+    db_file.parent.mkdir(parents=True, exist_ok=True)
+    if not db_file.exists():
         init()
+    else:
+        # 数据库已存在，仍需执行 schema 初始化（幂等）以创建新增表/迁移字段
+        from server.db.init_db import get_conn
+        conn = get_conn()
+        try:
+            init_schema(conn)
+            init_tags(conn)
+            init_default_user(conn)
+        finally:
+            conn.close()
 
 
 def create_app() -> Flask:
