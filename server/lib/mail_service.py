@@ -5,6 +5,7 @@ import smtplib
 import ssl
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
+from email.utils import formataddr
 
 from server.config import SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_ENABLED
 
@@ -38,7 +39,7 @@ def send_magic_link_email(to_email: str, login_url: str) -> None:
 
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
-    msg["From"] = f"萌宠档案 <{SMTP_USER}>"
+    msg["From"] = formataddr(("萌宠档案", SMTP_USER))
     msg["To"] = to_email
     msg.attach(MIMEText(html, "html", "utf-8"))
 
