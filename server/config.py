@@ -80,3 +80,11 @@ JWT_EXPIRE_DAYS = 7
 
 # 认证 Cookie 名称
 AUTH_COOKIE_NAME = "mc-token"
+
+# ============ SMTP 配置（Magic Link 邮箱登录） ============
+SMTP_HOST = _env("SMTP_HOST", "smtp.qq.com")
+SMTP_PORT = int(_env("SMTP_PORT", "465"))
+SMTP_USER = _env("SMTP_USER")
+SMTP_PASS = _env("SMTP_PASS")
+APP_URL = _env("APP_URL", "https://aiflowin.top")
+SMTP_ENABLED = bool(SMTP_USER and SMTP_PASS)

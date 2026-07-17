@@ -483,6 +483,24 @@
 }
 .login-error.show { opacity: 1; }
 
+/* 登录方式切换 */
+.login-switch {
+  text-align: center; margin-top: 14px;
+}
+.login-switch-btn {
+  font-size: 13px; color: var(--text-muted, #8a9bae);
+  cursor: pointer; transition: color .2s;
+}
+.login-switch-btn:hover { color: var(--accent, #43a7c7); }
+
+/* Magic Link 成功提示 */
+.login-success {
+  font-size: 13px; color: #2e7d32; text-align: center;
+  padding: 12px 0; line-height: 1.6;
+}
+[data-theme="dark"] .login-success { color: #66bb6a; }
+[data-theme="dark"] .login-switch-btn { color: var(--text-muted-dark, #7a8a9e); }
+
 /* 登录页暗色适配 */
 [data-theme="dark"] .login-card {
   background: rgba(40,40,45,0.78);

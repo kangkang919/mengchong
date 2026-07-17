@@ -9,10 +9,21 @@
 CREATE TABLE IF NOT EXISTS user (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   email         TEXT NOT NULL UNIQUE,
-  password_hash TEXT NOT NULL,
+  password_hash TEXT,              -- 可为空：Magic Link 用户首次登录时无密码
   created_at    TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_user_email ON user(email);
+
+-- ============ MagicLink（邮箱链接登录） ============
+CREATE TABLE IF NOT EXISTS magic_link (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  email      TEXT NOT NULL,
+  token      TEXT NOT NULL UNIQUE,
+  expires_at TEXT NOT NULL,
+  used       INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ml_token ON magic_link(token);
 
 -- ============ Tag（标签） ============
 CREATE TABLE IF NOT EXISTS tag (

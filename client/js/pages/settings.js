@@ -10,6 +10,13 @@ const SettingsPage = (() => {
     const user = window._currentUser || {};
     const email = user.email || '未登录';
 
+    // 检查用户是否已设置密码
+    let hasPassword = true;
+    try {
+      const data = await window.API.get('/auth/has-password');
+      hasPassword = data.hasPassword;
+    } catch (e) { /* 忽略 */ }
+
     page.innerHTML = `
       <div class="page-title"><span class="pt-name">设置</span></div>
       <div class="content" style="top:108px">
@@ -20,7 +27,7 @@ const SettingsPage = (() => {
             <span class="info-v">${email}</span>
           </div>
           <div class="tag-row" id="changePwdRow" style="cursor:pointer">
-            <span class="tr-name">修改密码</span>
+            <span class="tr-name">${hasPassword ? '修改密码' : '设置密码'}</span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
           </div>
           <div class="tag-row" id="logoutRow" style="cursor:pointer;margin-top:8px">
@@ -77,7 +84,7 @@ const SettingsPage = (() => {
 
     page.querySelector('#exportRow').addEventListener('click', () => doExport());
     page.querySelector('#logoutRow').addEventListener('click', () => doLogout());
-    page.querySelector('#changePwdRow').addEventListener('click', () => showChangePwdModal());
+    page.querySelector('#changePwdRow').addEventListener('click', () => showChangePwdModal(hasPassword));
 
     // 主题切换
     const currentTheme = window.getTheme();
@@ -119,35 +126,36 @@ const SettingsPage = (() => {
     window.toast('已退出登录');
   }
 
-  function showChangePwdModal() {
-    // 创建修改密码弹窗
+  function showChangePwdModal(hasOldPassword) {
+    // 创建弹窗：修改密码（有旧密码）或设置密码（Magic Link 用户）
+    const isChange = hasOldPassword;
     const overlay = document.createElement('div');
     overlay.className = 'modal-mask';
     overlay.innerHTML = `
       <div class="modal-sheet center" style="max-width:320px;padding:24px">
-        <div class="modal-title">修改密码</div>
+        <div class="modal-title">${isChange ? '修改密码' : '设置密码'}</div>
         <div style="margin-top:16px">
+          ${isChange ? `
           <div class="login-field">
             <label class="login-label">旧密码</label>
             <input type="password" class="finput login-input" id="oldPwd" placeholder="请输入旧密码" />
+          </div>` : ''}
+          <div class="login-field">
+            <label class="login-label">${isChange ? '新密码' : '密码'}</label>
+            <input type="password" class="finput login-input" id="newPwd" placeholder="请输入密码（至少6位）" />
           </div>
           <div class="login-field">
-            <label class="login-label">新密码</label>
-            <input type="password" class="finput login-input" id="newPwd" placeholder="请输入新密码（至少6位）" />
-          </div>
-          <div class="login-field">
-            <label class="login-label">确认新密码</label>
-            <input type="password" class="finput login-input" id="confirmPwd" placeholder="请再次输入新密码" />
+            <label class="login-label">确认密码</label>
+            <input type="password" class="finput login-input" id="confirmPwd" placeholder="请再次输入密码" />
           </div>
           <div class="login-error" id="pwdError"></div>
         </div>
         <div class="modal-actions" style="margin-top:16px">
           <button class="btn-secondary" id="pwdCancel">取消</button>
-          <button class="btn-primary" id="pwdConfirm">确认修改</button>
+          <button class="btn-primary" id="pwdConfirm">${isChange ? '确认修改' : '设置密码'}</button>
         </div>
       </div>`;
     document.body.appendChild(overlay);
-    // 触发动画
     requestAnimationFrame(() => overlay.classList.add('show'));
 
     const oldPwd = overlay.querySelector('#oldPwd');
@@ -160,28 +168,32 @@ const SettingsPage = (() => {
     overlay.addEventListener('click', (e) => { if (e.target === overlay) { overlay.classList.remove('show'); setTimeout(() => overlay.remove(), 300); } });
 
     confirmBtn.addEventListener('click', async () => {
-      const oldVal = oldPwd.value.trim();
+      const oldVal = oldPwd ? oldPwd.value.trim() : '';
       const newVal = newPwd.value;
       const confirmVal = confirmPwd.value;
       errorEl.textContent = '';
       errorEl.classList.remove('show');
 
-      if (!oldVal) { showError('请输入旧密码'); return; }
-      if (newVal.length < 6) { showError('新密码至少 6 位'); return; }
-      if (newVal !== confirmVal) { showError('两次输入的新密码不一致'); return; }
+      if (isChange && !oldVal) { showError('请输入旧密码'); return; }
+      if (newVal.length < 6) { showError('密码至少 6 位'); return; }
+      if (newVal !== confirmVal) { showError('两次输入的密码不一致'); return; }
 
       confirmBtn.disabled = true;
-      confirmBtn.textContent = '修改中…';
+      confirmBtn.textContent = '处理中…';
 
       try {
-        await window.API.post('/auth/change-password', { oldPassword: oldVal, newPassword: newVal });
+        if (isChange) {
+          await window.API.post('/auth/change-password', { oldPassword: oldVal, newPassword: newVal });
+        } else {
+          await window.API.post('/auth/set-password', { password: newVal });
+        }
         overlay.classList.remove('show');
         setTimeout(() => overlay.remove(), 300);
-        window.toast('密码修改成功');
+        window.toast(isChange ? '密码修改成功' : '密码设置成功');
       } catch (e) {
-        showError(e.message || '修改失败');
+        showError(e.message || '操作失败');
         confirmBtn.disabled = false;
-        confirmBtn.textContent = '确认修改';
+        confirmBtn.textContent = isChange ? '确认修改' : '设置密码';
       }
     });
 

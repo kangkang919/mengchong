@@ -1,13 +1,14 @@
-"""用户认证服务：注册、登录、邀请、JWT 令牌。"""
+"""用户认证服务：注册、登录、邀请、JWT 令牌、Magic Link。"""
 from __future__ import annotations
 
 import os
+import secrets
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
 import jwt
 
-from server.config import JWT_ALGORITHM, JWT_EXPIRE_DAYS, JWT_SECRET
+from server.config import JWT_ALGORITHM, JWT_EXPIRE_DAYS, JWT_SECRET, APP_URL
 from server.services._db import db_connection, fetch_one, now_iso
 
 
@@ -65,6 +66,8 @@ def login(email: str, password: str) -> tuple[dict, str]:
         user = fetch_one(conn, "SELECT * FROM user WHERE email = ?", (email,))
         if not user:
             raise ValueError("邮箱或密码错误")
+        if not user["password_hash"]:
+            raise ValueError("该账号未设置密码，请使用邮箱链接登录")
         if not _verify_password(password, user["password_hash"]):
             raise ValueError("邮箱或密码错误")
 
@@ -127,3 +130,87 @@ def verify_token(token: str) -> int | None:
         return payload.get("userId")
     except (jwt.ExpiredSignatureError, jwt.InvalidTokenError):
         return None
+
+
+# ============ Magic Link ============
+
+def send_magic_link(email: str) -> str:
+    """生成 Magic Link token，保存到数据库，发送邮件。
+    返回 token（供路由层拼接 URL）。"""
+    email = email.strip().lower()
+    if not email or "@" not in email:
+        raise ValueError("邮箱格式不正确")
+
+    token = secrets.token_hex(32)
+    expires_at = (datetime.now(timezone.utc) + timedelta(minutes=15)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    now = now_iso()
+
+    with db_connection() as conn:
+        conn.execute(
+            "INSERT INTO magic_link (email, token, expires_at, created_at) VALUES (?, ?, ?, ?)",
+            (email, token, expires_at, now),
+        )
+
+    # 发送邮件
+    from server.lib.mail_service import send_magic_link_email
+    login_url = f"{APP_URL}/api/auth/magic-link/verify?token={token}"
+    send_magic_link_email(email, login_url)
+
+    return token
+
+
+def verify_magic_link(token: str) -> tuple[dict, str]:
+    """验证 Magic Link token，查找或创建用户，返回 (用户信息, JWT)。"""
+    with db_connection() as conn:
+        record = fetch_one(conn, "SELECT * FROM magic_link WHERE token = ?", (token,))
+        if not record:
+            raise ValueError("链接无效")
+        if record["used"]:
+            raise ValueError("链接已使用")
+        now = datetime.now(timezone.utc)
+        expires = datetime.strptime(record["expires_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        if now > expires:
+            raise ValueError("链接已过期")
+
+        email = record["email"]
+
+        # 标记已使用
+        conn.execute("UPDATE magic_link SET used = 1 WHERE id = ?", (record["id"],))
+
+        # 查找或创建用户
+        user = fetch_one(conn, "SELECT * FROM user WHERE email = ?", (email,))
+        if not user:
+            now_str = now_iso()
+            cur = conn.execute(
+                "INSERT INTO user (email, password_hash, created_at) VALUES (?, NULL, ?)",
+                (email, now_str),
+            )
+            user_id = cur.lastrowid
+            user = {"id": user_id, "email": email}
+        else:
+            user_id = user["id"]
+
+    jwt_token = _make_token(user_id)
+    return {"id": user_id, "email": email}, jwt_token
+
+
+def has_password(user_id: int) -> bool:
+    """检查用户是否已设置密码。"""
+    with db_connection() as conn:
+        user = fetch_one(conn, "SELECT password_hash FROM user WHERE id = ?", (user_id,))
+        if not user:
+            return False
+        return bool(user["password_hash"])
+
+
+def set_password(user_id: int, password: str) -> dict:
+    """为 Magic Link 用户设置密码（无需旧密码）。"""
+    if len(password) < 6:
+        raise ValueError("密码至少 6 位")
+    with db_connection() as conn:
+        user = fetch_one(conn, "SELECT id FROM user WHERE id = ?", (user_id,))
+        if not user:
+            raise ValueError("用户不存在")
+        password_hash = _hash_password(password)
+        conn.execute("UPDATE user SET password_hash = ? WHERE id = ?", (password_hash, user_id))
+    return {"message": "密码设置成功"}

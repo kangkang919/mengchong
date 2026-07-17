@@ -31,6 +31,8 @@ def init_schema(conn: sqlite3.Connection) -> None:
     sql = SCHEMA_PATH.read_text(encoding="utf-8")
     conn.executescript(sql)
     conn.commit()
+    # 迁移：如果 user 表 password_hash 是 NOT NULL，改为可空
+    _migrate_user_password_nullable(conn)
 
 
 # 预设标签：category -> [(name, max_chars)]
@@ -129,3 +131,27 @@ def init_default_user(conn) -> None:
     )
     conn.commit()
     print(f"[init_db] 默认用户已创建：{email}")
+
+
+def _migrate_user_password_nullable(conn: sqlite3.Connection) -> None:
+    """迁移：将 user.password_hash 从 NOT NULL 改为可空（支持 Magic Link 用户无密码）。"""
+    cur = conn.execute("PRAGMA table_info(user)")
+    for col in cur.fetchall():
+        if col["name"] == "password_hash" and col["notnull"] == 1:
+            print("[init_db] 迁移 user 表：password_hash 改为可空…")
+            conn.executescript("""
+                CREATE TABLE user_new (
+                    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+                    email         TEXT NOT NULL UNIQUE,
+                    password_hash TEXT,
+                    created_at    TEXT NOT NULL
+                );
+                INSERT INTO user_new (id, email, password_hash, created_at)
+                    SELECT id, email, password_hash, created_at FROM user;
+                DROP TABLE user;
+                ALTER TABLE user_new RENAME TO user;
+                CREATE INDEX IF NOT EXISTS idx_user_email ON user(email);
+            """)
+            conn.commit()
+            print("[init_db] 迁移完成")
+            break

@@ -1,9 +1,9 @@
-"""认证路由：登录、注册、邀请、登出、当前用户。"""
+"""认证路由：登录、注册、邀请、登出、当前用户、Magic Link。"""
 from __future__ import annotations
 
-from flask import Blueprint, g, make_response, request
+from flask import Blueprint, g, make_response, redirect, request
 
-from server.config import AUTH_COOKIE_NAME, JWT_EXPIRE_DAYS
+from server.config import APP_URL, AUTH_COOKIE_NAME, JWT_EXPIRE_DAYS
 from server.lib.response import error_response, success
 from server.services import auth_service
 from server.services.auth_middleware import auth_required
@@ -109,3 +109,69 @@ def change_password():
         return success(result)
     except ValueError as e:
         return error_response(400, str(e))
+
+
+# ============ Magic Link ============
+
+@bp.route("/magic-link/send", methods=["POST"])
+def magic_link_send():
+    """发送 Magic Link 邮件。"""
+    payload = request.get_json(silent=True) or {}
+    email = payload.get("email", "")
+    if not email:
+        return error_response(400, "邮箱不能为空")
+
+    try:
+        auth_service.send_magic_link(email)
+        return success({"message": "登录链接已发送"})
+    except RuntimeError as e:
+        return error_response(500, str(e))
+    except ValueError as e:
+        return error_response(400, str(e))
+
+
+@bp.route("/magic-link/verify", methods=["GET"])
+def magic_link_verify():
+    """验证 Magic Link token，设置 Cookie 并重定向到前端。"""
+    token = request.args.get("token", "")
+    if not token:
+        return redirect(f"{APP_URL}/#/login?error=无效链接")
+
+    try:
+        user, jwt_token = auth_service.verify_magic_link(token)
+        resp = make_response(redirect(f"{APP_URL}/#/"))
+        resp.set_cookie(
+            AUTH_COOKIE_NAME,
+            jwt_token,
+            httponly=True,
+            path="/",
+            max_age=JWT_EXPIRE_DAYS * 86400,
+            samesite="Lax",
+        )
+        return resp
+    except ValueError as e:
+        return redirect(f"{APP_URL}/#/login?error={e}")
+
+
+@bp.route("/set-password", methods=["POST"])
+@auth_required
+def set_password():
+    """为 Magic Link 用户设置密码（无需旧密码）。"""
+    payload = request.get_json(silent=True) or {}
+    password = payload.get("password", "")
+    if not password:
+        return error_response(400, "密码不能为空")
+
+    try:
+        result = auth_service.set_password(g.user_id, password)
+        return success(result)
+    except ValueError as e:
+        return error_response(400, str(e))
+
+
+@bp.route("/has-password", methods=["GET"])
+@auth_required
+def has_password():
+    """检查当前用户是否已设置密码。"""
+    result = auth_service.has_password(g.user_id)
+    return success({"hasPassword": result})

@@ -1,8 +1,8 @@
 # 新电脑快速安装萌宠程序 Prompt
 
 > **适用场景：** 新电脑安装完 Qoder 后，复制此文档内容给 Qoder，快速理解项目并开启迭代
-> **最后更新：** 2026-07-12
-> **项目版本：** v48
+> **最后更新：** 2026-07-13
+> **项目版本：** v49（文件整理版）
 
 ---
 
@@ -52,7 +52,12 @@ D:\Project Qoder\mc\
 │   ├── 待验收项清单.md         # 当前待验收功能
 │   ├── 待办事项清单.md         # 待开发事项
 │   ├── 服务器信息（机密）.txt  # 服务器凭证
-│   └── .env.backup            # 环境变量备份
+│   ├── .env.backup            # 环境变量备份
+│   ├── QA截图/                # QA 测试截图归档
+│   ├── UED截图/               # UED 设计截图归档
+│   ├── 参考素材/              # 图标/头像等参考素材
+│   ├── 构建脚本/              # 历史构建/压缩脚本
+│   └── deliverables/          # 交付文档（软件公司产出）
 │
 └── web/                 # 设计稿和交互稿（参考用）
 ```
@@ -69,7 +74,7 @@ D:\Project Qoder\mc\
 ### 依赖安装
 ```bash
 cd "D:\Project Qoder\mc"
-pip install flask pillow oss2 python-dotenv
+pip install flask pillow oss2 python-dotenv PyJWT bcrypt
 ```
 
 ### Git 配置
@@ -183,7 +188,7 @@ git push gitee main
 ## 八、常见问题
 
 ### Q1: 本地启动报错 `ModuleNotFoundError`
-**A:** 安装依赖：`pip install flask pillow oss2 python-dotenv`
+**A:** 安装依赖：`pip install flask pillow oss2 python-dotenv PyJWT bcrypt`
 
 ### Q2: 图片上传失败
 **A:** 检查 `.env` 文件中的 OSS 配置是否正确
@@ -210,8 +215,11 @@ git push gitee main
 - ✅ Phase 0-5 完成（基础功能 + 后端开发）
 - ✅ UX 优化 18 项完成 16 项（第 5 组暂缓）
 - ✅ 性能优化完成（字体/图片/缓存）
+- ✅ 用户认证系统（密码登录 + 修改密码）
+- ✅ 文件整理（截图/素材/脚本归档到 doc/ 子文件夹）
 
 ### 待办事项
+- ⬜ Magic Link 邮箱链接登录（参考 doc/邮箱登录系统方案介绍.md，SMTP 已配置）
 - ⬜ UX 优化第 5 组（下拉刷新/滚动指示器）
 - ⬜ 更多功能迭代（见 `doc/待办事项清单.md`）
 
