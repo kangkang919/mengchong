@@ -58,10 +58,7 @@ def list_birds(status: str = None, breed_tag_id: str = None, search: str = None)
 
 def _bird_view_with_breed(conn, b: dict) -> dict:
     """优化版 _bird_view， breed_tag_name 已通过 JOIN 加载。"""
-    d = _bird_view(conn, b)
-    # breedTag 已在 JOIN 中加载
-    if b.get("breed_tag_name"):
-        d["breedTag"] = {"name": b["breed_tag_name"]}
+    d = _bird_view(conn, b, breed_tag_name=b.get("breed_tag_name"))
     return d
 
 
@@ -214,7 +211,7 @@ def _relink_photos(conn, bird_id: str, payload: dict) -> None:
     _link_photos(conn, bird_id, payload)
 
 
-def _bird_view(conn, b: dict) -> dict:
+def _bird_view(conn, b: dict, breed_tag_name: str | None = None) -> dict:
     d = dict(b)
     # 兼容字段命名（camelCase 对外）
     d["breedTagId"] = d.pop("breed_tag_id")
@@ -238,8 +235,14 @@ def _bird_view(conn, b: dict) -> dict:
     d["motherText"] = d.pop("mother_text")
     d["createdAt"] = d.pop("created_at")
     d["updatedAt"] = d.pop("updated_at")
-    bt = fetch_one(conn, "SELECT name FROM tag WHERE id=?", (d["breedTagId"],)) if d["breedTagId"] else None
-    d["breedTag"] = {"name": bt["name"]} if bt else None
+    # 清除可能由 JOIN 带入的多余字段
+    d.pop("breed_tag_name", None)
+    # breedTag：优先使用已传入的名称，否则回退查询
+    if breed_tag_name is not None:
+        d["breedTag"] = {"name": breed_tag_name} if breed_tag_name else None
+    else:
+        bt = fetch_one(conn, "SELECT name FROM tag WHERE id=?", (d["breedTagId"],)) if d["breedTagId"] else None
+        d["breedTag"] = {"name": bt["name"]} if bt else None
     return d
 
 

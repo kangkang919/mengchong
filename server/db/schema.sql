@@ -32,10 +32,12 @@ CREATE TABLE IF NOT EXISTS tag (
   category    TEXT NOT NULL CHECK(category IN ('breed','genotype','breeding_stage','knowledge_category')),
   is_preset   INTEGER NOT NULL DEFAULT 0,
   max_chars   INTEGER NOT NULL,
-  created_at  TEXT NOT NULL,
-  updated_at  TEXT NOT NULL
+  user_id       INTEGER NOT NULL DEFAULT 0,
+  created_at      TEXT NOT NULL,
+  updated_at      TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_tag_category ON tag(category);
+CREATE INDEX IF NOT EXISTS idx_tag_user ON tag(user_id);
 
 -- ============ Bird（鹦鹉档案） ============
 CREATE TABLE IF NOT EXISTS bird (
@@ -64,10 +66,12 @@ CREATE TABLE IF NOT EXISTS bird (
   mother_type     TEXT CHECK(mother_type IN ('bird','text')),
   mother_bird_id  TEXT REFERENCES bird(id),
   mother_text     TEXT,
+  user_id         INTEGER NOT NULL DEFAULT 0,
   created_at      TEXT NOT NULL,
   updated_at      TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_bird_status ON bird(status);
+CREATE INDEX IF NOT EXISTS idx_bird_user ON bird(user_id);
 CREATE INDEX IF NOT EXISTS idx_bird_breed  ON bird(breed_tag_id);
 CREATE INDEX IF NOT EXISTS idx_bird_father ON bird(father_bird_id);
 CREATE INDEX IF NOT EXISTS idx_bird_mother ON bird(mother_bird_id);
@@ -82,6 +86,7 @@ CREATE TABLE IF NOT EXISTS photo (
   height        INTEGER,
   is_avatar     INTEGER DEFAULT 0,
   cropped_key   TEXT,
+  user_id       INTEGER NOT NULL DEFAULT 0,
   created_at    TEXT NOT NULL,
   updated_at    TEXT NOT NULL
 );
@@ -94,6 +99,7 @@ CREATE TABLE IF NOT EXISTS breeding_event (
   start_date    TEXT NOT NULL,
   status        TEXT NOT NULL CHECK(status IN ('active','completed','failed')),
   notes         TEXT,
+  user_id       INTEGER NOT NULL DEFAULT 0,
   created_at    TEXT NOT NULL,
   updated_at    TEXT NOT NULL
 );
@@ -110,6 +116,7 @@ CREATE TABLE IF NOT EXISTS breeding_stage (
   egg_count       INTEGER,
   hatch_count     INTEGER,
   chick_ids       TEXT,          -- JSON 数组序列化（如 '["b1","b2"]'）
+  user_id         INTEGER NOT NULL DEFAULT 0,
   created_at      TEXT NOT NULL,
   updated_at      TEXT NOT NULL
 );
@@ -122,6 +129,7 @@ CREATE TABLE IF NOT EXISTS knowledge_entry (
   category_tag_id TEXT NOT NULL REFERENCES tag(id),
   content       TEXT NOT NULL,   -- Markdown
   source_url    TEXT,
+  user_id       INTEGER NOT NULL DEFAULT 0,
   created_at    TEXT NOT NULL,
   updated_at    TEXT NOT NULL
 );

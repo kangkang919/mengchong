@@ -47,10 +47,10 @@ export const Router = (() => {
     return { path: pathPart, query };
   }
 
-  function resolve() {
+  async function resolve() {
     const { path, query } = parseHash();
     if (beforeEach) {
-      const go = beforeEach(path, query);
+      const go = await beforeEach(path, query);
       if (go === false) return; // 阻止
     }
     for (const r of routes) {

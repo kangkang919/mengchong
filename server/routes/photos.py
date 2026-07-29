@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 from flask import Blueprint, Response, request, send_file
 
+from server.config import MAX_UPLOAD_FILES, PHOTO_CACHE_EXPIRY
 from server.lib.oss_client import is_oss_ref, get_object
 from server.lib.response import error_response, not_found, success
 from server.services import photo_service
@@ -17,7 +18,7 @@ bp = Blueprint("photos", __name__)
 # 图片缓存目录（避免重复从 OSS 下载）
 CACHE_DIR = Path(__file__).parent.parent / "static" / "cache" / "photos"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
-CACHE_EXPIRY = 86400  # 缓存有效期：1 天（秒）
+CACHE_EXPIRY = PHOTO_CACHE_EXPIRY
 
 
 def _get_cached_path(key: str) -> Path:
@@ -56,13 +57,15 @@ def upload():
     files = request.files.getlist("files")
     if not files:
         return error_response(400, "未找到上传文件")
-    if len(files) > 6:
-        return error_response(400, "单次最多上传 6 张")
+    if len(files) > MAX_UPLOAD_FILES:
+        return error_response(400, f"单次最多上传 {MAX_UPLOAD_FILES} 张")
     try:
         results = photo_service.upload_files(files)
         return success(results)
     except Exception as e:
-        return error_response(500, f"上传失败：{e}")
+        import sys
+        print(f"[upload error] {e}", file=sys.stderr)
+        return error_response(500, "上传失败，请稍后重试")
 
 
 @bp.route("/<photo_id>", methods=["GET"])
@@ -88,7 +91,9 @@ def photo_full(photo_id: str):
             "Content-Length": str(len(data))
         })
     except Exception as e:
-        return error_response(500, f"获取图片失败：{e}")
+        import sys
+        print(f"[photo_full error] {e}", file=sys.stderr)
+        return error_response(500, "获取图片失败")
 
 
 @bp.route("/<photo_id>/thumb", methods=["GET"])
@@ -105,7 +110,9 @@ def photo_thumb(photo_id: str):
             "Content-Length": str(len(data))
         })
     except Exception as e:
-        return error_response(500, f"获取缩略图失败：{e}")
+        import sys
+        print(f"[photo_thumb error] {e}", file=sys.stderr)
+        return error_response(500, "获取缩略图失败")
 
 
 @bp.route("/<photo_id>", methods=["DELETE"])

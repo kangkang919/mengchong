@@ -7,6 +7,8 @@ knowledge_entry.category_tag_id。
 """
 from __future__ import annotations
 
+import uuid
+
 from server.config import RESERVED_UNKNOWN_TAG_ID
 from server.services._db import current_user_id, db_connection, fetch_all, fetch_one, now_iso
 
@@ -19,8 +21,10 @@ def list_tags(category: str = None) -> list[dict]:
             rows = fetch_all(conn, "SELECT * FROM tag WHERE category=? AND (is_preset=1 OR user_id=?) ORDER BY is_preset DESC, name ASC", (category, user_id))
         else:
             rows = fetch_all(conn, "SELECT * FROM tag WHERE is_preset=1 OR user_id=? ORDER BY category, is_preset DESC, name ASC", (user_id,))
+        # 批量计算引用计数，避免 N+1 查询
+        ref_counts = _batch_count_refs(conn, rows)
         for r in rows:
-            r["refCount"] = _count_refs(conn, r["id"], r["category"])
+            r["refCount"] = ref_counts.get(r["id"], 0)
         return rows
 
 
@@ -41,7 +45,7 @@ def create_tag(name: str, category: str, max_chars: int) -> dict:
         existing = fetch_one(conn, "SELECT * FROM tag WHERE category=? AND name=? AND (is_preset=1 OR user_id=?)", (category, name, user_id))
         if existing:
             return existing
-        tag_id = f"tag_{category}_{abs(hash(name)):x}_{now_iso().replace(':','').replace('-','')}"
+        tag_id = f"tag_{category}_{uuid.uuid4().hex[:12]}"
         ts = now_iso()
         conn.execute(
             "INSERT INTO tag (id,name,category,is_preset,max_chars,user_id,created_at,updated_at) VALUES (?,?,?,0,?,?,?,?)",
@@ -131,3 +135,31 @@ def _count_refs(conn, tag_id: str, category: str) -> int:
     elif category == "knowledge_category":
         total += conn.execute("SELECT COUNT(*) c FROM knowledge_entry WHERE category_tag_id=?", (tag_id,)).fetchone()["c"]
     return total
+
+
+def _batch_count_refs(conn, tags: list[dict]) -> dict[str, int]:
+    """批量计算所有标签的引用计数，避免 N+1 查询。返回 {tag_id: count}。"""
+    counts: dict[str, int] = {}
+    # 按 category 分组
+    by_cat: dict[str, list[str]] = {}
+    for t in tags:
+        by_cat.setdefault(t["category"], []).append(t["id"])
+
+    # breed / genotype：从 bird 表统计
+    if "breed" in by_cat or "genotype" in by_cat:
+        for row in conn.execute("SELECT breed_tag_id AS tid, COUNT(*) AS c FROM bird WHERE breed_tag_id IS NOT NULL GROUP BY breed_tag_id"):
+            counts[row["tid"]] = counts.get(row["tid"], 0) + row["c"]
+        for row in conn.execute("SELECT genotype_tag_id AS tid, COUNT(*) AS c FROM bird WHERE genotype_tag_id IS NOT NULL GROUP BY genotype_tag_id"):
+            counts[row["tid"]] = counts.get(row["tid"], 0) + row["c"]
+
+    # breeding_stage：从 breeding_stage 表统计
+    if "breeding_stage" in by_cat:
+        for row in conn.execute("SELECT tag_id AS tid, COUNT(*) AS c FROM breeding_stage WHERE tag_id IS NOT NULL GROUP BY tag_id"):
+            counts[row["tid"]] = counts.get(row["tid"], 0) + row["c"]
+
+    # knowledge_category：从 knowledge_entry 表统计
+    if "knowledge_category" in by_cat:
+        for row in conn.execute("SELECT category_tag_id AS tid, COUNT(*) AS c FROM knowledge_entry WHERE category_tag_id IS NOT NULL GROUP BY category_tag_id"):
+            counts[row["tid"]] = counts.get(row["tid"], 0) + row["c"]
+
+    return counts

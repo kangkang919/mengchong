@@ -43,6 +43,9 @@ IMAGE_COMPRESS_THRESHOLD_BYTES = 1 * 1024 * 1024
 IMAGE_MAX_BYTES = 1 * 1024 * 1024
 THUMBNAIL_SIZE = 200  # 缩略图边长（px，正方形）
 
+# 图片缓存有效期（秒）
+PHOTO_CACHE_EXPIRY = 86400  # 1 天
+
 # 签名 URL 有效期（秒），S10 约定 1 小时
 SIGNED_URL_EXPIRES = 3600
 
@@ -74,7 +77,11 @@ LOCAL_UPLOAD_ROUTE = "/static/uploads"
 SECRET_KEY = _env("MC_SECRET_KEY", "mengchong-archive-dev-secret")
 
 # JWT 配置（用户认证）
-JWT_SECRET = _env("MC_JWT_SECRET", "mengchong-jwt-secret-change-in-production")
+_JWT_DEFAULT = "mengchong-jwt-secret-change-in-production"
+JWT_SECRET = _env("MC_JWT_SECRET", _JWT_DEFAULT)
+if JWT_SECRET == _JWT_DEFAULT:
+    import sys
+    print("[安全警告] JWT 密钥使用默认值，请设置环境变量 MC_JWT_SECRET！", file=sys.stderr)
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_DAYS = 7
 

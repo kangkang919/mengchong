@@ -95,7 +95,11 @@ def upload_avatar(file, crop_box: dict | None) -> dict:
 
 
 def get_photo(photo_id: str) -> dict | None:
+    user_id = current_user_id()
     with db_connection() as conn:
+        p = fetch_one(conn, "SELECT * FROM photo WHERE id=? AND user_id=?", (photo_id, user_id))
+        if not p:
+            return None
         return _photo_view(conn, photo_id)
 
 

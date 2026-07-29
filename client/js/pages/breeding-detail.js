@@ -283,8 +283,9 @@ const BreedingDetailPage = (() => {
     StateView.show(root, 'loading');
     try {
       const birds = await window.API.get('/birds', { status: 'all' });
-      const males = birds.filter((b) => b.sex === 'male');
-      const females = birds.filter((b) => b.sex === 'female');
+      // 仅在养状态的鸟可参与新建配对，已转/安息不可选
+      const males = birds.filter((b) => b.sex === 'male' && b.status === 'keeping');
+      const females = birds.filter((b) => b.sex === 'female' && b.status === 'keeping');
       const page = document.createElement('div');
       page.className = 'fade-in';
       root.innerHTML = '';

@@ -80,14 +80,18 @@ def create_event(payload: dict) -> dict:
         if not father_bird_id or not mother_bird_id:
             raise ValueError("必须选择公鸟和母鸟")
         # 验证亲鸟属于当前用户
-        fb = fetch_one(conn, "SELECT sex FROM bird WHERE id=? AND user_id=?", (father_bird_id, user_id))
-        mb = fetch_one(conn, "SELECT sex FROM bird WHERE id=? AND user_id=?", (mother_bird_id, user_id))
+        fb = fetch_one(conn, "SELECT sex, status FROM bird WHERE id=? AND user_id=?", (father_bird_id, user_id))
+        mb = fetch_one(conn, "SELECT sex, status FROM bird WHERE id=? AND user_id=?", (mother_bird_id, user_id))
         if not fb or not mb:
             raise ValueError("公鸟或母鸟不存在")
         if fb["sex"] != "male":
             raise ValueError("父鸟性别必须为公")
         if mb["sex"] != "female":
             raise ValueError("母鸟性别必须为母")
+        if fb["status"] != "keeping":
+            raise ValueError("公鸟必须为在养状态才能新建配对")
+        if mb["status"] != "keeping":
+            raise ValueError("母鸟必须为在养状态才能新建配对")
         event_id = _gen_id("breed")
         ts = now_iso()
         conn.execute(
@@ -208,7 +212,7 @@ def create_chicks(event_id: str, chicks: list[dict]) -> list[dict]:
                     father_type, father_bird_id, mother_type, mother_bird_id, user_id, created_at, updated_at)
                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
-                    bird_id, name, sex, e.get("father_bird_id") and c.get("breedTagId") or None, None, None,
+                    bird_id, name, sex, c.get("breedTagId") or None, None, None,
                     "full", y, m, d, c.get("avatarPhotoId"), "繁殖破壳建档", None, "keeping",
                     "bird", e["father_bird_id"], "bird", e["mother_bird_id"], user_id, ts, ts,
                 ),

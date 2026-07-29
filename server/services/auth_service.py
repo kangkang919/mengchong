@@ -162,6 +162,12 @@ def send_magic_link(email: str) -> str:
 def verify_magic_link(token: str) -> tuple[dict, str]:
     """验证 Magic Link token，查找或创建用户，返回 (用户信息, JWT)。"""
     with db_connection() as conn:
+        # 顺手清理已过期和已使用的旧 token（保留最近 24 小时内的）
+        conn.execute(
+            "DELETE FROM magic_link WHERE (used = 1 OR expires_at < ?) AND created_at < ?",
+            (now_iso(), (datetime.now(timezone.utc) - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")),
+        )
+
         record = fetch_one(conn, "SELECT * FROM magic_link WHERE token = ?", (token,))
         if not record:
             raise ValueError("链接无效")

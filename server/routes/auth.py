@@ -90,7 +90,9 @@ def invite():
         result = auth_service.create_invite_user(g.user_id)
         return success(result)
     except Exception as e:
-        return error_response(500, f"创建邀请账号失败：{e}")
+        import sys
+        print(f"[invite error] {e}", file=sys.stderr)
+        return error_response(500, "创建邀请账号失败，请稍后重试")
 
 
 @bp.route("/change-password", methods=["POST"])
@@ -124,8 +126,8 @@ def magic_link_send():
     try:
         auth_service.send_magic_link(email)
         return success({"message": "登录链接已发送"})
-    except RuntimeError as e:
-        return error_response(500, str(e))
+    except RuntimeError:
+        return error_response(500, "邮件服务未配置，请联系管理员")
     except ValueError as e:
         return error_response(400, str(e))
 

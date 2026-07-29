@@ -41,8 +41,9 @@ def export_all() -> dict:
 
 def aggregate_report(bird_id: str) -> dict:
     """成长报告聚合数据：封面 → 亲鸟 → 时间线 → 结尾（供 report.js 渲染）。"""
+    user_id = current_user_id()
     with db_connection() as conn:
-        b = fetch_one(conn, "SELECT * FROM bird WHERE id=?", (bird_id,))
+        b = fetch_one(conn, "SELECT * FROM bird WHERE id=? AND user_id=?", (bird_id, user_id))
         if not b:
             return None
         # 封面

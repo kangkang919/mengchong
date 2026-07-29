@@ -34,15 +34,24 @@ export const API = (() => {
     try {
       const resp = await Promise.race([fetch(url, opts), _timeout(timeout)]);
 
-      // 401 未授权：清除登录状态，跳转登录页
+      // 401 未授权
       if (resp.status === 401) {
-        window._authChecked = false;
-        window._currentUser = null;
-        // 避免在登录页重复跳转
-        if (!window.location.hash.includes('/login')) {
-          window.Router.go('/login');
+        const isAuthEndpoint = path.startsWith('/auth/');
+        if (!isAuthEndpoint) {
+          // 非认证接口：清除登录状态，跳转登录页
+          window._authChecked = false;
+          window._currentUser = null;
+          if (!window.location.hash.includes('/login')) {
+            window.Router.go('/login');
+          }
         }
-        const err = new Error('请先登录');
+        // 尝试读取后端返回的真实错误信息（如"邮箱或密码错误"）
+        let msg = '请先登录';
+        try {
+          const j = await resp.json();
+          if (j.message) msg = j.message;
+        } catch (_) { /* 无 JSON 体则用默认提示 */ }
+        const err = new Error(msg);
         err.code = 401;
         throw err;
       }
