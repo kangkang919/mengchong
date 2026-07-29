@@ -4,6 +4,8 @@
 - 阿里云 OSS 的 AccessKey 仅从服务器环境变量读取，绝不硬编码。
 - 当环境变量缺失时，照片存储自动降级为本地目录 ``server/static/uploads``。
 - 无 Key 也必须能完整运行整个程序。
+- JWT 签名密钥（``MC_JWT_SECRET``）仅从环境变量读取，缺失时直接拒绝启动，
+  绝不退回代码内默认值（默认值随源码公开，等同于任何人都能伪造登录凭证）。
 """
 from __future__ import annotations
 
@@ -77,11 +79,16 @@ LOCAL_UPLOAD_ROUTE = "/static/uploads"
 SECRET_KEY = _env("MC_SECRET_KEY", "mengchong-archive-dev-secret")
 
 # JWT 配置（用户认证）
-_JWT_DEFAULT = "mengchong-jwt-secret-change-in-production"
-JWT_SECRET = _env("MC_JWT_SECRET", _JWT_DEFAULT)
-if JWT_SECRET == _JWT_DEFAULT:
-    import sys
-    print("[安全警告] JWT 密钥使用默认值，请设置环境变量 MC_JWT_SECRET！", file=sys.stderr)
+# 硬约束：签名密钥必须由环境变量 MC_JWT_SECRET 注入，缺失即拒绝启动。
+# 不设默认值兜底——静默降级到公开默认值会让登录凭证可被任何人伪造，
+# 而启动失败是显式可见的，远比无声的安全降级安全。
+JWT_SECRET = _env("MC_JWT_SECRET")
+if not JWT_SECRET:
+    raise RuntimeError(
+        "环境变量 MC_JWT_SECRET 未设置，服务拒绝启动。\n"
+        "请在项目根目录 .env 中添加：MC_JWT_SECRET=<64 位随机值>\n"
+        "生成方式：openssl rand -hex 32"
+    )
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_DAYS = 7
 
