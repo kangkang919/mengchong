@@ -1,6 +1,6 @@
 schema_version: 1
 module_path: project_docs
-title: 项目文档与架构设计资料
+title: 萌宠档案项目文档与可视化资产
 scope:
     - doc/
     - docs/

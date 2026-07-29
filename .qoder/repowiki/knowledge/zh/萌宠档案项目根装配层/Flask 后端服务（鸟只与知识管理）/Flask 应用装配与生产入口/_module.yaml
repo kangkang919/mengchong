@@ -1,6 +1,6 @@
 schema_version: 1
 module_path: server_api/app_entrypoint
-title: Flask 应用装配与 WSGI 入口
+title: Flask 应用装配与生产入口
 scope:
     - server/app.py
     - server/wsgi.py

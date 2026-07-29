@@ -1,6 +1,6 @@
 schema_version: 1
 module_path: server_api
-title: Flask 后端服务（server）
+title: Flask 后端服务（鸟只与知识管理）
 scope:
     - server/
 source_files: []
