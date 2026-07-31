@@ -1,3 +1,5 @@
+> 📦 **历史归档（2026-07-31 冻结）**：Windows → MacBook Pro M3 迁移已于 2026-07-29 完成，本一次性指令使命结束。文中 doc/.env.backup、doc/mengchong.db 已不存在。新机安装请用《萌宠新环境安装指南（Mac版）》。
+
 # 萌宠档案 — MacBook Pro M3 迁移指令
 
 > **使用方法：** 在新 Mac 上打开 Qoder，将此文档全文发给 Qoder。Qoder 会按流程逐步执行迁移。

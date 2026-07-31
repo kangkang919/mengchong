@@ -10,15 +10,9 @@
 /* 系统字体栈变量 */
 :root {
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, "Noto Sans CJK SC", sans-serif;
-  --font-serif: "Noto Serif SC", "Songti SC", "SimSun", "STSong", serif;
 }
 
-/* 全局应用系统字体 */
+/* 全局应用系统字体（标题/正文统一黑体，禁止衬线 —— 范式文档裁决，2026-07-31 执行） */
 body {
   font-family: var(--font-sans);
-}
-
-/* 标题/强调文字使用系统衬线字体（如有） */
-.serif, .hero-name, .pname, .stitle {
-  font-family: var(--font-serif);
 }
