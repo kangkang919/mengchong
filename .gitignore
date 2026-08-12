@@ -10,6 +10,7 @@ __pycache__/
 env/
 venv/
 .venv/
+.pytest_cache/
 
 # 数据库
 *.db
@@ -43,3 +44,6 @@ nul
 
 # 服务器机密信息文件（绝不入库）
 doc/服务器信息（机密）.txt
+
+# Better Harness 分析临时数据（最终报告 .qoder/better-harness/ 入库）
+.qoder/better-harness-runs/

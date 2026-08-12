@@ -1,0 +1,181 @@
+{
+  "summary": {
+    "projectName": "mc",
+    "locale": "zh-CN",
+    "modelId": "agent-work-loop-v4",
+    "reportContractVersion": 26,
+    "overview": "项目的依赖精确锁定、机密边界与结构化手工验收留痕较为完备；但核心认证链的高频变更没有任何自动化验证层，打包的启动与健康检查入口与当前 macOS 平台错配，PWA 版本不变量仅靠手工 bump 维护且已知缺陷的回潮没有机械卡口。",
+    "aiAgentPractice": {
+      "inspectedSurfaces": [
+        "Hooks"
+      ],
+      "coverageRows": [
+        {
+          "surface": "Rules",
+          "scopes": [
+            "Project"
+          ],
+          "count": 0
+        },
+        {
+          "surface": "Skills",
+          "scopes": [
+            "Plugin"
+          ],
+          "count": 3,
+          "paths": [
+            "~/.qoder/plugins/cache/qoder-bundler/better-harness/skills/better-harness/SKILL.md",
+            "~/.qoder/plugins/cache/qoder-bundler/qoder-create-plugin/skills/create-plugin/SKILL.md",
+            "~/.qoder/plugins/cache/qoder-bundler/security-scan/skills/security-scan/SKILL.md"
+          ]
+        },
+        {
+          "surface": "Hooks",
+          "scopes": [
+            "Plugin"
+          ],
+          "count": 2,
+          "paths": [
+            "~/.qoder/plugins/cache/qoder-bundler/security-scan/.qoder-plugin/qoder-hooks.json"
+          ]
+        },
+        {
+          "surface": "Plugins",
+          "scopes": [
+            "Plugin"
+          ],
+          "count": 3,
+          "paths": [
+            "~/.qoder/plugins/cache/qoder-bundler/better-harness/.qoder-plugin/plugin.json",
+            "~/.qoder/plugins/cache/qoder-bundler/qoder-create-plugin",
+            "~/.qoder/plugins/cache/qoder-bundler/security-scan/.qoder-plugin/plugin.json"
+          ]
+        },
+        {
+          "surface": "Commands",
+          "scopes": [
+            "Project"
+          ],
+          "count": 0
+        },
+        {
+          "surface": "Custom Agents",
+          "scopes": [
+            "Project"
+          ],
+          "count": 0
+        },
+        {
+          "surface": "MCP",
+          "scopes": [
+            "Project"
+          ],
+          "count": 0
+        },
+        {
+          "surface": "Memories",
+          "scopes": [
+            "Project",
+            "Global"
+          ],
+          "count": 16
+        },
+        {
+          "surface": "Workflows",
+          "scopes": [
+            "Project"
+          ],
+          "count": 0
+        }
+      ],
+      "repositorySourceRows": []
+    },
+    "assignmentSummaries": [],
+    "dimensions": [
+      {
+        "id": "task-understanding",
+        "label": "任务理解",
+        "score": 60,
+        "summary": "存在高频维护的开发范式文档与 repowiki 知识库作为权威上下文，但缺少面向 agent 的任务入口与边界路由；窗口内仅一个只读讲解 episode，任务行为基本不可观察。",
+        "findingRefs": []
+      },
+      {
+        "id": "controlled-execution",
+        "label": "可控执行",
+        "score": 48,
+        "summary": "底层跨平台命令清晰可用（python -m server.app、依赖安装），但打包的一键启动与健康探活入口是 Windows 批处理脚本，在当前 macOS 开发机上不可执行，启动路由受阻。",
+        "findingRefs": [
+          "startup-entry-platform-mismatch"
+        ]
+      },
+      {
+        "id": "change-validation",
+        "label": "改动验证",
+        "score": 36,
+        "summary": "50 个源文件中测试文件为 0，无 CI、无测试依赖；核心认证链变更只能靠手工浏览器 QA 事后验证，已有真实缺陷（Service Worker 注册错误）因此漏出。",
+        "findingRefs": [
+          "core-path-no-automated-verification",
+          "pwa-version-manual-bump-no-gate"
+        ]
+      },
+      {
+        "id": "reliable-delivery",
+        "label": "可靠交付",
+        "score": 56,
+        "summary": "具备结构化手工验收闭环（QA 回归报告含审核与校验表格、验收留痕），数据库可幂等重建；但验收与恢复均依赖手工操作，发布前没有机械门禁。",
+        "findingRefs": []
+      },
+      {
+        "id": "learning-capture",
+        "label": "经验沉淀",
+        "score": 38,
+        "summary": "有界评审已完成：16 条 Memory 标题复核无碰撞、无近重复；窗口内无重复候选。但窗口内可准入 episode 极少且来源根不完整，重复工作无法区分，证据边界保持未决。",
+        "findingRefs": []
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "core-path-no-automated-verification",
+      "title": "核心认证链的变更只能靠手工验证，已有缺陷实际漏出",
+      "severity": "High",
+      "reason": "事实：近 30 天窗口内后端 auth_service.py（churn 658）、routes/auth.py（churn 539）与前端 login.js（churn 691）是全库改动最多的文件；项目 50 个源文件中测试文件为 0，git 跟踪文件中无任何测试/CI 配置，requirements.txt 无测试依赖（均已打开核实）。后果：每次对认证链的变更只能靠手工浏览器 QA 事后发现问题——回归报告 client/qa/regression-sw-version-fix-report.md 已记录一次 Service Worker 缺陷导致三浏览器页面打不开、靠多轮手工 QA 才定位。缺陷回潮没有任何机械拦截。证据边界：churn 统计来自证据包，测试通过状态与运行时行为均未执行验证。",
+      "expectedOutput": [
+        "Update the existing Test owner identified by the reviewed evidence and retain a focused validation result."
+      ],
+      "expectedArtifact": "Test",
+      "aiFixPrompt": "/better-harness fix this issue\n\n按项目「先确认再开发」约定，先与用户确认范围，再从有界发现开始：\n- 核实服务端入口 python -m server.app 与 server/requirements.txt 现有依赖\n- 为改动最频繁的认证链（server/services/auth_service.py、server/routes/auth.py）建立最小聚焦检查：经用户确认后引入最小测试运行器，覆盖登录/鉴权主路径与至少一条失败路径\n- 保持现有关联（requirements.txt 精确锁定）不变\n\n## Validation\n\n- 运行新建的聚焦检查并确认通过\n- 构造一条失败输入，确认检查能失败复现",
+      "dimensionRefs": [
+        "change-validation"
+      ]
+    },
+    {
+      "id": "startup-entry-platform-mismatch",
+      "title": "打包的一键启动与健康检查入口在当前 macOS 机器上不可执行",
+      "severity": "Medium",
+      "reason": "事实：start.bat 与 run_test.bat（内容已打开核实）均为 Windows 批处理脚本（@echo off / chcp / pause），当前开发机为 macOS；项目内没有等价的 shell 入口。后果：agent 无法执行打包好的「依赖检查 + 启动 + 127.0.0.1:5000 探活」路线，只能自行拼装命令并猜测健康检查方式，环境就绪路径在本机受阻。底层命令本身跨平台（python -m server.app、pip install -r server/requirements.txt），缺的是平台中立的路由。证据边界：未实际启动服务验证运行时行为。",
+      "expectedOutput": [
+        "Update the existing Script owner identified by the reviewed evidence and retain a focused validation result."
+      ],
+      "expectedArtifact": "Script",
+      "aiFixPrompt": "/better-harness fix this issue\n\n按项目「先确认再开发」约定，先与用户确认，然后提供平台中立的启动与健康检查入口：\n- 复用 start.bat 中已有的检查序列（安装依赖、启动 python -m server.app、探活 127.0.0.1:5000），落成等价的 start.sh，或在根 AGENTS.md 中记载跨平台启动与探活方式\n- 保留现有 bat 脚本不变\n\n## Validation\n\n- 在本机执行新入口，确认服务启动且探活通过\n- 确认入口文档与实际命令一致",
+      "dimensionRefs": [
+        "controlled-execution"
+      ]
+    },
+    {
+      "id": "pwa-version-manual-bump-no-gate",
+      "title": "PWA 版本号仅靠手工 bump 维护，已发生过的缺陷回潮没有卡口",
+      "severity": "Medium",
+      "reason": "事实：client/version.js 是全库提交最多的文件（60 次提交中占 33 次，窗口内 10 次为纯版本 bump）；SW 缓存名与资源 URL 全部依赖手工维护的 APP_VERSION。回归报告记录了一次 SW 注册缺陷导致页面打不开，并明确建议增加「version.js 剔除注释后不得含 import/export」的静态断言，但项目当前没有任何对应机制（已核实）。后果：漏 bump 或版本在 SW/ESM 双路径漂移即复现「页面打不开/旧缓存粘连」类用户侧故障，恢复依赖用户手工清缓存；报告中的建议长期未落地。证据边界：缺陷是否再次发生属不确定项，未做运行时验证。",
+      "expectedOutput": [
+        "Update the existing Gate owner identified by the reviewed evidence and retain a focused validation result."
+      ],
+      "expectedArtifact": "Gate",
+      "aiFixPrompt": "/better-harness fix this issue\n\n按项目「先确认再开发」约定，先与用户确认，然后把回归报告中已建议的静态断言落成可执行检查：\n- 核实 client/version.js、sw.js、version-proxy.js 三者的不变量关系（回归报告已有记录）\n- 实现「version.js 剔除注释后不得含 import/export」断言为本地可运行检查脚本，并记载触发时机（每次版本 bump 发布前）\n\n## Validation\n\n- 运行检查脚本确认通过\n- 构造一条含 import/export 的违规样本，确认检查能失败复现",
+      "dimensionRefs": [
+        "change-validation"
+      ]
+    }
+  ]
+}
