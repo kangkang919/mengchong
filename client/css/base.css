@@ -177,6 +177,7 @@ input, textarea, select { font-family: inherit; }
   }
   .content { bottom: 24px; }
   .fab { right: calc(50% - var(--maxw-content) / 2 + 20px); }
+  .mascot { right: calc(50% - var(--maxw-content) / 2 + 14px); }
 }
 
 /* 动画淡入 */
