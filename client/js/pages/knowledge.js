@@ -28,10 +28,10 @@ const KnowledgePage = (() => {
       </div>
       <div class="content" id="kbContent" style="top:155px">
         <div id="kbList" class="kb-list"></div>
-        <a class="fab" href="#/knowledge/new" aria-label="新建知识">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        </a>
-      </div>`;
+      </div>
+      <a class="fab" href="#/knowledge/new" aria-label="新建知识">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </a>`;
     root.appendChild(page);
 
     // 分类 Tab

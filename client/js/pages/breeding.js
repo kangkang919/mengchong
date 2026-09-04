@@ -12,10 +12,10 @@ const BreedingPage = (() => {
       </div>
       <div class="content" style="top:108px">
         <div id="pairList" class="breeding-list"></div>
-        <a class="fab" href="#/breeding/new" aria-label="新建繁殖">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        </a>
-      </div>`;
+      </div>
+      <a class="fab" href="#/breeding/new" aria-label="新建繁殖">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </a>`;
     try {
       const pairs = await window.API.get('/pairs');
       root.innerHTML = '';
