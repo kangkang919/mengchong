@@ -161,20 +161,10 @@ input, textarea, select { font-family: inherit; }
   box-shadow: 0 4px 14px rgba(230,74,25,0.38);
 }
 
-/* ============ 响应式：桌面端左右分栏 ============ */
+/* ============ 响应式：桌面端内容区居中 ============ */
 @media (min-width: 768px) {
   .content { left: 50%; transform: translateX(-50%); max-width: var(--maxw-content); }
   .page-header { left: 50%; transform: translateX(-50%); max-width: var(--maxw-content); }
-  /* 底部导航变左侧垂直栏 */
-  .bottom-nav {
-    left: 0; right: auto; top: 0; bottom: 0;
-    flex-direction: column; justify-content: center; padding: 0 0 0 12px;
-    pointer-events: none;
-  }
-  .nav-pill {
-    flex-direction: column; width: 88px; height: auto; max-width: none; margin: 0;
-    padding: 18px 6px; gap: 6px; border-radius: 28px;
-  }
   .content { bottom: 24px; }
   .fab { bottom: 184px; }
   .mascot { bottom: 254px; }

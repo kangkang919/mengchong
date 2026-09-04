@@ -24,4 +24,4 @@
 'use strict';
 
 /** 应用发布版本号（仅静态资源缓存使用）。部署时由构建脚本注入最新值。 */
-var APP_VERSION = '60';
+var APP_VERSION = '61';
