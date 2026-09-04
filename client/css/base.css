@@ -133,6 +133,19 @@ input, textarea, select { font-family: inherit; }
 .fab:active { transform: scale(0.92); }
 .fab svg { width: 26px; height: 26px; }
 
+/* ============ 吉祥物浮动元素（A-2） ============ */
+.mascot {
+  position: absolute; right: 6px; bottom: 230px; z-index: var(--z-mascot);
+  width: 84px; height: 84px; pointer-events: none;
+  filter: drop-shadow(0 6px 14px rgba(20,60,100,0.18));
+  animation: mascotFloat 3.6s ease-in-out infinite;
+}
+.mascot img { width: 100%; height: 100%; object-fit: contain; }
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
 /* 保存栏（表单底部固定） */
 .save-bar {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: var(--z-savebar);
@@ -167,7 +180,7 @@ input, textarea, select { font-family: inherit; }
   .page-header { left: 50%; transform: translateX(-50%); max-width: var(--maxw-content); }
   .content { bottom: 24px; }
   .fab { right: calc(50% - var(--maxw-content) / 2 + 20px); }
-  .mascot { right: calc(50% - var(--maxw-content) / 2 + 14px); }
+  .mascot { right: calc(50% - var(--maxw-content) / 2 + 6px); }
 }
 
 /* 动画淡入 */
@@ -196,19 +209,6 @@ input, textarea, select { font-family: inherit; }
 @keyframes splashPop {
   from { transform: scale(0.6); opacity: 0; }
   to   { transform: scale(1);   opacity: 1; }
-}
-
-/* ============ 吉祥物浮动元素（A-2） ============ */
-.mascot {
-  position: absolute; right: 14px; bottom: 230px; z-index: var(--z-mascot);
-  width: 84px; height: 84px; pointer-events: none;
-  filter: drop-shadow(0 6px 14px rgba(20,60,100,0.18));
-  animation: mascotFloat 3.6s ease-in-out infinite; /* 整体周期 >400ms，单次起伏柔和 */
-}
-.mascot img { width: 100%; height: 100%; object-fit: contain; }
-@keyframes mascotFloat {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-8px); }
 }
 
 /* ============ 暗色系覆盖（base 层） ============ */
